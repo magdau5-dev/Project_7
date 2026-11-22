@@ -20,9 +20,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-  <header>Abricot</header>
-  {children}
-</body>
+        <header className="bg-[#f7f8fa] px-8 py-8 text-center text-2xl font-black uppercase tracking-tight text-[#c65300] md:w-2/5">
+          Abricot
+        </header>
+        {children}
+      </body>
     </html>
   );
 }
