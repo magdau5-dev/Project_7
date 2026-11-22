@@ -6,21 +6,25 @@ import { usePathname } from 'next/navigation';
 export default function Header() {
 	const pathname = usePathname();
 
-	if (pathname === '/projects') {
+	if (pathname === '/projects' || pathname === '/dashboard') {
 		return (
 			<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-5 md:px-12'>
 				<Link className='text-2xl font-black uppercase tracking-tight text-[#c65300]' href='/'>
 					Abricot
 				</Link>
 				<nav aria-label='Navigation principale' className='flex flex-wrap items-center gap-3'>
-					<button
-						className='cursor-not-allowed border-0 bg-transparent px-3 py-2 text-sm text-[#595959]'
-						type='button'
-						disabled
+					<Link
+						className={pathname === '/dashboard' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-[#b94a00]'}
+						href='/dashboard'
+						aria-current={pathname === '/dashboard' ? 'page' : undefined}
 					>
-						Tableau de bord (bientôt)
-					</button>
-					<Link className='rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' href='/projects' aria-current='page'>
+						Tableau de bord
+					</Link>
+					<Link
+						className={pathname === '/projects' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-[#b94a00]'}
+						href='/projects'
+						aria-current={pathname === '/projects' ? 'page' : undefined}
+					>
 						Projets
 					</Link>
 				</nav>
