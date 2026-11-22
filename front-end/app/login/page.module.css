@@ -1,0 +1,87 @@
+.page {
+  display: flex;
+  flex: 1;
+  background: #f7f8fa;
+  color: #171717;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40%;
+  padding: 3rem 2rem;
+}
+
+.formContainer {
+  width: 100%;
+  max-width: 20rem;
+}
+
+.formContainer h1 {
+  margin-bottom: 1rem;
+  color: #b94a00;
+  text-align: center;
+}
+
+.notice {
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.formContainer form {
+  display: flex;
+  flex-direction: column;
+}
+
+.formContainer label {
+  margin-bottom: 0.5rem;
+}
+
+.formContainer input {
+  width: 100%;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid #a8a8a8;
+  border-radius: 0.25rem;
+  background: #fff;
+  color: #171717;
+  font: inherit;
+}
+
+.formContainer button {
+  padding: 0.75rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: #303030;
+  color: #fff;
+  font: inherit;
+  cursor: not-allowed;
+}
+
+.switchPage {
+  margin-top: 2rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.switchPage a {
+  color: #b94a00;
+  text-decoration: underline;
+}
+
+.imagePlaceholder {
+  flex: 1;
+  background: #e7e7e7;
+}
+
+@media (max-width: 700px) {
+  .content {
+    width: 100%;
+  }
+
+  .imagePlaceholder {
+    display: none;
+  }
+}
