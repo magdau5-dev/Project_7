@@ -2,6 +2,32 @@
 
 import { useState } from 'react';
 
+function TaskCard() {
+  return (
+    <article className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="font-bold">Nom de la tâche</h3>
+          <p className="mt-1 text-sm text-[#595959]">Description de la tâche</p>
+        </div>
+        <span className="rounded bg-[#ffebee] px-2 py-1 text-sm text-[#a61b2b]">
+          À faire
+        </span>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#595959]">Nom du projet</p>
+        <button
+          className="cursor-not-allowed rounded border-0 bg-[#1d1d1d] px-4 py-2 text-sm text-white"
+          type="button"
+          disabled
+        >
+          Voir
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export default function Dashboard() {
   const [view, setView] = useState('list');
 
@@ -47,16 +73,18 @@ export default function Dashboard() {
       </div>
 
       <p className="mt-4 text-sm text-[#595959]">
-        Les tâches seront disponibles prochainement.
+        Aperçu d&apos;une tâche : les données ne sont pas encore connectées.
       </p>
       {view === 'list' ? (
         <section className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-6">
           <h2 className="font-bold">Mes tâches assignées</h2>
+          <TaskCard />
         </section>
       ) : (
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           <section className="rounded border border-solid border-[#e5e5e5] bg-white p-6">
             <h2 className="font-bold">À faire</h2>
+            <TaskCard />
           </section>
           <section className="rounded border border-solid border-[#e5e5e5] bg-white p-6">
             <h2 className="font-bold">En cours</h2>
