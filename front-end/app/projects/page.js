@@ -18,9 +18,31 @@ export default function Projects() {
       <p className="mt-4 text-sm text-[#595959]">
         La création de projets sera disponible prochainement.
       </p>
-      <div className="mt-8 rounded border border-solid border-[#e5e5e5] bg-white p-6">
-        La liste des projets apparaîtra ici.
-      </div>
+      <section className="mt-8">
+        <p className="mb-4 text-sm text-[#595959]">
+          Aperçu : les projets ne sont pas encore connectés.
+        </p>
+        <article className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6">
+          <h2 className="font-bold">Exemple de projet</h2>
+          <p className="mt-2 text-sm text-[#595959]">
+            Une courte description du projet.
+          </p>
+
+          <div className="mt-8 flex justify-between text-sm">
+            <label htmlFor="example-progress">Progression</label>
+            <span>40 %</span>
+          </div>
+          <progress
+            id="example-progress"
+            className="mt-2 h-2 w-full accent-[#c65300]"
+            value="40"
+            max="100"
+          />
+          <p className="mt-2 text-sm text-[#595959]">
+            2 tâches terminées sur 5
+          </p>
+        </article>
+      </section>
     </main>
   );
 }
