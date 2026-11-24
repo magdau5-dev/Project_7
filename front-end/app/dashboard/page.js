@@ -51,7 +51,7 @@ export default function Dashboard() {
 
       <div className="mt-8 flex gap-2" role="group" aria-label="Affichage des tâches">
         <button
-          className={view === 'list' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-[#b94a00]' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
+          className={view === 'list' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-orange-dark' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
           type="button"
           aria-pressed={view === 'list'}
           onClick={() => setView('list')}
@@ -59,7 +59,7 @@ export default function Dashboard() {
           Liste
         </button>
         <button
-          className={view === 'kanban' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-[#b94a00]' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
+          className={view === 'kanban' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-orange-dark' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
           type="button"
           aria-pressed={view === 'kanban'}
           onClick={() => setView('kanban')}

@@ -39,7 +39,7 @@ export default function LoginPage() {
 			<section className='flex w-full flex-col items-center justify-between gap-16 px-8 py-14 md:w-2/5'>
 				<Image src='/images/logo-orange.svg' alt='Abricot' width={253} height={32} />
 
-				<div className='w-full max-w-[282px]'>
+				<div className='w-full max-w-70.5'>
 					<h1 className='mb-8 text-center text-[40px] font-bold text-orange'>
 						Connexion
 					</h1>
@@ -57,7 +57,7 @@ export default function LoginPage() {
 							type='email'
 							autoComplete='email'
 							required
-							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							className='mb-7 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4'
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 						/>
@@ -69,13 +69,13 @@ export default function LoginPage() {
 							type='password'
 							autoComplete='current-password'
 							required
-							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							className='mb-7 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4'
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 						/>
 
 						<button
-							className='h-[50px] self-center rounded-[10px] border-0 bg-grey-800 px-[74px] text-white'
+							className='h-12.5 self-center rounded-[10px] border-0 bg-grey-800 px-18.5 text-white'
 							type='submit'
 						>
 							Se connecter
@@ -90,7 +90,7 @@ export default function LoginPage() {
 					</form>
 				</div>
 
-				<p className='w-full max-w-[282px] text-sm'>
+				<p className='w-full max-w-70.5 text-sm'>
 					Pas encore de compte ?{' '}
 					<Link className='text-orange-dark underline' href='/register'>
 						Créer un compte

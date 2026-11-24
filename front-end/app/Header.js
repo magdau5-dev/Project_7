@@ -19,14 +19,14 @@ export default function Header() {
 				</Link>
 				<nav aria-label='Navigation principale' className='flex flex-wrap items-center gap-3'>
 					<Link
-						className={pathname === '/dashboard' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-[#b94a00]'}
+						className={pathname === '/dashboard' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-orange-dark'}
 						href='/dashboard'
 						aria-current={pathname === '/dashboard' ? 'page' : undefined}
 					>
 						Tableau de bord
 					</Link>
 					<Link
-						className={pathname === '/projects' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-[#b94a00]'}
+						className={pathname === '/projects' ? 'rounded bg-[#1d1d1d] px-4 py-2 text-sm text-white' : 'rounded px-4 py-2 text-sm text-orange-dark'}
 						href='/projects'
 						aria-current={pathname === '/projects' ? 'page' : undefined}
 					>
