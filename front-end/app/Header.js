@@ -6,6 +6,11 @@ import { usePathname } from 'next/navigation';
 export default function Header() {
 	const pathname = usePathname();
 
+	// La page de connexion a son propre logo : pas de header
+	if (pathname === '/login') {
+		return null;
+	}
+
 	if (pathname === '/projects' || pathname === '/dashboard') {
 		return (
 			<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-5 md:px-12'>
