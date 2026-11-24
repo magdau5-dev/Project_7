@@ -88,9 +88,6 @@ export default function LoginPage() {
 							Mot de passe oublié ?
 						</button>
 					</form>
-					<p className='mt-3 text-center text-sm text-grey-600'>
-						La récupération du mot de passe sera disponible prochainement.
-					</p>
 				</div>
 
 				<p className='w-full max-w-[282px] text-sm'>

@@ -49,10 +49,6 @@ export default function Dashboard() {
         </button>
       </div>
 
-      <p className="mt-4 text-sm text-[#595959]">
-        La création de projets sera disponible prochainement.
-      </p>
-
       <div className="mt-8 flex gap-2" role="group" aria-label="Affichage des tâches">
         <button
           className={view === 'list' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-[#b94a00]' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
@@ -72,9 +68,6 @@ export default function Dashboard() {
         </button>
       </div>
 
-      <p className="mt-4 text-sm text-[#595959]">
-        Aperçu d&apos;une tâche : les données ne sont pas encore connectées.
-      </p>
       {view === 'list' ? (
         <section className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-6">
           <h2 className="font-bold">Mes tâches assignées</h2>

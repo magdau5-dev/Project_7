@@ -48,9 +48,6 @@ export default function RegisterPage() {
 							S&apos;inscrire
 						</button>
 					</form>
-					<p className='mt-3 text-center text-sm text-grey-600'>
-						L&apos;inscription sera disponible prochainement.
-					</p>
 				</div>
 
 				<p className='w-full max-w-[282px] text-center text-sm'>

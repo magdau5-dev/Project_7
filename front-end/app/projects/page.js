@@ -15,17 +15,11 @@ export default function Projects() {
         </button>
       </div>
 
-      <p className="mt-4 text-sm text-[#595959]">
-        La création de projets sera disponible prochainement.
-      </p>
       <section className="mt-8">
-        <p className="mb-4 text-sm text-[#595959]">
-          Aperçu : les projets ne sont pas encore connectés.
-        </p>
         <article className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6">
-          <h2 className="font-bold">Exemple de projet</h2>
+          <h2 className="font-bold">Nom du projet</h2>
           <p className="mt-2 text-sm text-[#595959]">
-            Une courte description du projet.
+            Développement de la nouvelle version de l&apos;API REST avec authentification JWT
           </p>
 
           <div className="mt-8 flex justify-between text-sm">

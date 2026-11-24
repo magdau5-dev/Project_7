@@ -16,7 +16,7 @@ export async function POST(request) {
 			body: JSON.stringify({ email, password }),
 		});
 	} catch {
-		// Le backend ne répond pas (par exemple, il n'est pas démarré)
+		// Le backend ne répond pas
 		return Response.json(
 			{ message: 'Le serveur ne répond pas. Réessayez plus tard.' },
 			{ status: 503 },
