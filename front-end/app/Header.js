@@ -6,8 +6,8 @@ import { usePathname } from 'next/navigation';
 export default function Header() {
 	const pathname = usePathname();
 
-	// La page de connexion a son propre logo : pas de header
-	if (pathname === '/login') {
+	// Les pages de connexion et d'inscription ont leur propre logo : pas de header
+	if (pathname === '/login' || pathname === '/register') {
 		return null;
 	}
 

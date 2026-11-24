@@ -1,50 +1,68 @@
+'use client';
+import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 export default function RegisterPage() {
+	const [email, setEmail] = useState('');
+	const [password, setPassword] = useState('');
+
 	return (
-		<main className='flex flex-1 bg-[#f7f8fa] text-[#171717]'>
-			<section className='flex w-full items-center justify-center px-8 pb-12 md:w-2/5'>
-				<div className='w-full max-w-xs'>
-					<h1 className='mb-8 text-center text-2xl font-bold text-[#b94a00]'>
+		<main className='flex flex-1'>
+			{/* Colonne de gauche : logo, formulaire et lien de connexion */}
+			<section className='flex w-full flex-col items-center justify-between gap-16 px-8 py-14 md:w-2/5'>
+				<Image src='/images/logo-orange.svg' alt='Abricot' width={253} height={32} />
+
+				<div className='w-full max-w-[282px]'>
+					<h1 className='mb-8 text-center text-[40px] font-bold text-orange'>
 						Inscription
 					</h1>
 					<form className='flex flex-col'>
 						<label className='mb-2 text-sm' htmlFor='register-email'>Email</label>
 						<input
 							id='register-email'
+							name='email'
 							type='email'
-							className='mb-5 w-full rounded border border-solid border-[#d6d6d6] bg-white p-3 text-[#171717]'
-							disabled
+							autoComplete='email'
+							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
 						/>
 
 						<label className='mb-2 text-sm' htmlFor='register-password'>Mot de passe</label>
 						<input
 							id='register-password'
+							name='password'
 							type='password'
-							className='mb-6 w-full rounded border border-solid border-[#d6d6d6] bg-white p-3 text-[#171717]'
-							disabled
+							autoComplete='new-password'
+							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
 						/>
 
 						<button
-							className='w-full cursor-not-allowed rounded border-0 bg-[#1d1d1d] p-3 text-white'
+							className='h-[50px] cursor-not-allowed self-center rounded-[10px] border-0 bg-grey-800 px-[74px] text-white'
 							type='submit'
 							disabled
 						>
 							S&apos;inscrire
 						</button>
 					</form>
-					<p className='mt-3 text-center text-sm text-[#595959]'>
+					<p className='mt-3 text-center text-sm text-grey-600'>
 						L&apos;inscription sera disponible prochainement.
 					</p>
-					<p className='mt-16 text-center text-sm leading-normal'>
-						Déjà inscrit ?{' '}
-						<Link className='text-[#b94a00] underline' href='/login'>
-							Se connecter
-						</Link>
-					</p>
 				</div>
+
+				<p className='w-full max-w-[282px] text-center text-sm'>
+					Déjà inscrit ?{' '}
+					<Link className='text-orange-dark underline' href='/login'>
+						Se connecter
+					</Link>
+				</p>
 			</section>
-			<div className='hidden flex-1 bg-[#e7e7e7] md:-mt-24 md:block' aria-hidden='true' />
+
+			{/* Colonne de droite : photo décorative, cachée sur mobile */}
+			<div className='hidden flex-1 bg-[url(/images/register.jpg)] bg-cover bg-right md:block' />
 		</main>
 	);
 }
