@@ -1,6 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
+
+// Transforme la date du backend en "9 mars"
+function formatDate(date) {
+  if (!date) {
+    return '';
+  }
+  return new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}
 
 // Traduit le statut du backend en français
 function getStatusLabel(status) {
@@ -37,7 +46,22 @@ function TaskCard({ task }) {
         </span>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#595959]">{task.project.name}</p>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-grey-600">
+          <span className="flex items-center gap-2">
+            <Image src="/icons/folder-grey.svg" alt="Projet" width={18} height={14} />
+            {task.project.name}
+          </span>
+          <span aria-hidden="true">|</span>
+          <span className="flex items-center gap-2">
+            <Image src="/icons/calendar.svg" alt="Échéance" width={15} height={17} />
+            {formatDate(task.dueDate)}
+          </span>
+          <span aria-hidden="true">|</span>
+          <span className="flex items-center gap-2">
+            <Image src="/icons/comment.svg" alt="Commentaires" width={15} height={15} />
+            {task.comments.length}
+          </span>
+        </div>
         <button
           className="cursor-not-allowed rounded border-0 bg-[#1d1d1d] px-4 py-2 text-sm text-white"
           type="button"
