@@ -4,18 +4,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
-// Classes communes aux deux liens du menu
-const linkClasses =
-	'group flex flex-1 items-center justify-center gap-2 rounded-[10px] py-4 md:w-62 md:flex-none md:gap-4 md:py-6.75';
-const activeLink = `${linkClasses} bg-grey-950 text-white`;
-const inactiveLink = `${linkClasses} bg-white text-orange-dark hover:bg-grey-950 hover:text-white`;
-
-// Les icônes sont orange : "brightness-0 invert" les rend blanches
-const activeIcon = 'brightness-0 invert';
-const inactiveIcon = 'group-hover:brightness-0 group-hover:invert';
-
-const avatarClasses = 'flex size-12 items-center justify-center rounded-full text-sm md:size-16.25';
-
 export default function Header() {
 	const pathname = usePathname();
 	const router = useRouter();
@@ -25,7 +13,7 @@ export default function Header() {
 		router.push('/login');
 	}
 
-	// Les pages de connexion et d'inscription ont leur propre logo : pas de header
+	// Pas de header sur les pages de connexion et d'inscription
 	if (pathname === '/login' || pathname === '/register') {
 		return null;
 	}
@@ -53,41 +41,35 @@ export default function Header() {
 			{/* Sur mobile, le menu passe sur une deuxième ligne */}
 			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 md:order-none md:w-auto'>
 				<Link
-					className={isDashboard ? activeLink : inactiveLink}
+					className={isDashboard ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white md:w-62 md:flex-none md:gap-4 md:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark md:w-62 md:flex-none md:gap-4 md:py-6.75'}
 					href='/dashboard'
 					aria-current={isDashboard ? 'page' : undefined}
 				>
 					<Image
-						src='/icons/dashboard.svg'
+						src={isDashboard ? '/icons/dashboard-white.svg' : '/icons/dashboard.svg'}
 						alt=''
 						width={24}
 						height={24}
-						className={isDashboard ? activeIcon : inactiveIcon}
 					/>
 					Tableau de bord
 				</Link>
 				<Link
-					className={isProjects ? activeLink : inactiveLink}
+					className={isProjects ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white md:w-62 md:flex-none md:gap-4 md:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark md:w-62 md:flex-none md:gap-4 md:py-6.75'}
 					href='/projects'
 					aria-current={isProjects ? 'page' : undefined}
 				>
 					<Image
-						src='/icons/folder.svg'
+						src={isProjects ? '/icons/folder-white.svg' : '/icons/folder.svg'}
 						alt=''
 						width={29}
 						height={22}
-						className={isProjects ? activeIcon : inactiveIcon}
 					/>
 					Projets
 				</Link>
 			</nav>
 
 			<Link
-				className={
-					isAccount
-						? `${avatarClasses} bg-orange-dark text-white`
-						: `${avatarClasses} bg-orange-light hover:bg-orange-dark hover:text-white`
-				}
+				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white md:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm md:size-16.25'}
 				href='/account'
 				aria-label='Mon compte'
 				aria-current={isAccount ? 'page' : undefined}
