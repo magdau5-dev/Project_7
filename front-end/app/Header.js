@@ -39,7 +39,7 @@ export default function Header() {
 			</div>
 
 			{/* Sur mobile, le menu passe sur une deuxième ligne */}
-			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 md:order-none md:w-auto'>
+			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 md:order-0 md:w-auto'>
 				<Link
 					className={isDashboard ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white md:w-62 md:flex-none md:gap-4 md:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark md:w-62 md:flex-none md:gap-4 md:py-6.75'}
 					href='/dashboard'
