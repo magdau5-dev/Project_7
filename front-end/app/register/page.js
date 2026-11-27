@@ -13,7 +13,7 @@ export default function RegisterPage() {
 			<section className='flex w-full flex-col items-center justify-between gap-16 px-8 py-14 md:w-2/5'>
 				<Image src='/images/logo-orange.svg' alt='Abricot' width={253} height={32} />
 
-				<div className='w-full max-w-[282px]'>
+				<div className='w-full max-w-70.5'>
 					<h1 className='mb-8 text-center text-[40px] font-bold text-orange'>
 						Inscription
 					</h1>
@@ -24,7 +24,7 @@ export default function RegisterPage() {
 							name='email'
 							type='email'
 							autoComplete='email'
-							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							className='mb-7 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4'
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 						/>
@@ -35,13 +35,13 @@ export default function RegisterPage() {
 							name='password'
 							type='password'
 							autoComplete='new-password'
-							className='mb-7 h-[53px] w-full rounded border border-solid border-grey-200 bg-white px-4'
+							className='mb-7 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4'
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 						/>
 
 						<button
-							className='h-[50px] cursor-not-allowed self-center rounded-[10px] border-0 bg-grey-800 px-[74px] text-white'
+							className='h-12.5 cursor-not-allowed self-center rounded-[10px] border-0 bg-grey-800 px-18.5 text-white'
 							type='submit'
 							disabled
 						>
@@ -50,7 +50,7 @@ export default function RegisterPage() {
 					</form>
 				</div>
 
-				<p className='w-full max-w-[282px] text-center text-sm'>
+				<p className='w-full max-w-70.5 text-center text-sm'>
 					Déjà inscrit ?{' '}
 					<Link className='text-orange-dark underline' href='/login'>
 						Se connecter
