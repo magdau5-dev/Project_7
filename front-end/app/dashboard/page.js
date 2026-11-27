@@ -13,6 +13,17 @@ function getStatusLabel(status) {
   return 'Terminée';
 }
 
+// Couleur de l'étiquette selon le statut
+function getStatusClasses(status) {
+  if (status === 'TODO') {
+    return 'rounded-full bg-red-light px-3 py-1 text-sm text-red-700';
+  }
+  if (status === 'IN_PROGRESS') {
+    return 'rounded-full bg-yellow-light px-3 py-1 text-sm text-yellow-800';
+  }
+  return 'rounded-full bg-green-light px-3 py-1 text-sm text-green-700';
+}
+
 function TaskCard({ task }) {
   return (
     <article className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-4">
@@ -21,7 +32,7 @@ function TaskCard({ task }) {
           <h3 className="font-bold">{task.title}</h3>
           <p className="mt-1 text-sm text-[#595959]">{task.description}</p>
         </div>
-        <span className="rounded bg-[#ffebee] px-2 py-1 text-sm text-[#a61b2b]">
+        <span className={getStatusClasses(task.status)}>
           {getStatusLabel(task.status)}
         </span>
       </div>

@@ -21,6 +21,11 @@
   --color-grey-600: #6b7280;
   --color-grey-800: #1f1f1f;
   --color-grey-950: #0f0f0f;
+
+  /* Fonds des étiquettes de statut */
+  --color-red-light: #ffe0e0;
+  --color-yellow-light: #fff0d7;
+  --color-green-light: #f1fff7;
 }
 
 @layer base {
