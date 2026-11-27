@@ -1,0 +1,34 @@
+import { cookies } from 'next/headers';
+
+const API_URL = 'http://localhost:8000';
+
+// Récupère les projets de l'utilisateur connecté
+export async function GET() {
+	const cookieStore = await cookies();
+	const token = cookieStore.get('token');
+
+	if (!token) {
+		return Response.json({ message: 'Vous devez être connecté' }, { status: 401 });
+	}
+
+	let response;
+	try {
+		response = await fetch(`${API_URL}/projects`, {
+			headers: { Authorization: `Bearer ${token.value}` },
+		});
+	} catch {
+		// Le backend ne répond pas
+		return Response.json(
+			{ message: 'Le serveur ne répond pas. Réessayez plus tard.' },
+			{ status: 503 },
+		);
+	}
+
+	const result = await response.json();
+
+	if (!response.ok) {
+		return Response.json({ message: result.message }, { status: response.status });
+	}
+
+	return Response.json(result.data.projects);
+}
