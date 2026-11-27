@@ -1,5 +1,6 @@
 import { Inter, Manrope } from "next/font/google";
 import Header from "./Header";
+import Footer from "./Footer";
 import "./globals.css";
 
 // Les deux polices de la maquette Figma
@@ -24,6 +25,7 @@ export default function RootLayout({ children }) {
       <body className="bg-grey-50 text-grey-950">
         <Header />
         {children}
+        <Footer />
       </body>
     </html>
   );
