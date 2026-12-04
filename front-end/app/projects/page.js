@@ -42,52 +42,60 @@ function ProjectCard({ project }) {
   }
 
   return (
-    <article className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6">
-      <h2 className="font-bold">{project.name}</h2>
-      <p className="mt-2 text-sm text-[#595959]">{project.description}</p>
-
-      <div className="mt-8 flex justify-between text-sm">
-        <label htmlFor={"progress-" + project.id}>Progression</label>
-        <span>{progress}%</span>
+    <article className="flex w-full max-w-95 flex-col gap-14 rounded-[10px] border border-solid border-grey-200 bg-white px-8.5 py-7.5">
+      <div>
+        <h2 className="text-lg font-semibold text-grey-800">{project.name}</h2>
+        <p className="mt-2 text-sm text-grey-600">{project.description}</p>
       </div>
-      <progress
-        id={"progress-" + project.id}
-        className="mt-2 h-2 w-full accent-orange"
-        value={progress}
-        max="100"
-      />
-      <p className="mt-2 text-sm text-[#595959]">
-        {doneTasks}/{tasks.length} tâches terminées
-      </p>
+
+      <div>
+        <div className="flex justify-between text-xs">
+          <label className="text-grey-600" htmlFor={"progress-" + project.id}>
+            Progression
+          </label>
+          <span className="text-grey-800">{progress}%</span>
+        </div>
+        <progress
+          id={"progress-" + project.id}
+          className="mt-4 h-1.75 w-full accent-orange"
+          value={progress}
+          max="100"
+        />
+        <p className="mt-2 text-[10px] text-grey-600">
+          {doneTasks}/{tasks.length} tâches terminées
+        </p>
+      </div>
 
       {/* L'équipe = le propriétaire + les membres */}
-      <p className="mt-8 flex items-center gap-2 text-[10px] text-grey-600">
-        <Image src="/icons/team.svg" alt="" width={12} height={11} />
-        Équipe ({project.members.length + 1})
-      </p>
-      <div className="mt-4 flex items-center gap-1">
-        {/* role='img' + aria-label : le lecteur d'écran lit le nom au lieu des initiales */}
-        <span
-          role="img"
-          aria-label={project.owner.name || project.owner.email}
-          className="flex size-6.75 items-center justify-center rounded-full bg-orange-light text-[10px] uppercase"
-        >
-          {getInitials(project.owner)}
-        </span>
-        <span className="rounded-full bg-orange-light px-4 py-1 text-sm text-orange-dark">
-          Propriétaire
-        </span>
-        <div className="flex -space-x-2">
-          {project.members.map((member) => (
-            <span
-              key={member.user.id}
-              role="img"
-              aria-label={member.user.name || member.user.email}
-              className="flex size-6.75 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
-            >
-              {getInitials(member.user)}
-            </span>
-          ))}
+      <div>
+        <p className="flex items-center gap-2 text-[10px] text-grey-600">
+          <Image src="/icons/team.svg" alt="" width={12} height={11} />
+          Équipe ({project.members.length + 1})
+        </p>
+        <div className="mt-4 flex items-center gap-1">
+          {/* role='img' + aria-label : le lecteur d'écran lit le nom au lieu des initiales */}
+          <span
+            role="img"
+            aria-label={project.owner.name || project.owner.email}
+            className="flex size-6.75 items-center justify-center rounded-full bg-orange-light text-[10px] uppercase"
+          >
+            {getInitials(project.owner)}
+          </span>
+          <span className="rounded-full bg-orange-light px-4 py-1 text-sm text-orange-dark">
+            Propriétaire
+          </span>
+          <div className="flex -space-x-2">
+            {project.members.map((member) => (
+              <span
+                key={member.user.id}
+                role="img"
+                aria-label={member.user.name || member.user.email}
+                className="flex size-6.75 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
+              >
+                {getInitials(member.user)}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </article>
