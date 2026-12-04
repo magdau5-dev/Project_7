@@ -7,6 +7,7 @@ import Link from "next/link";
 import {
   getInitials,
   formatDate,
+  formatDateTime,
   getStatusLabel,
   getStatusClasses,
   getPriorityNumber,
@@ -31,6 +32,9 @@ function UserTag({ user }) {
 }
 
 function TaskItem({ task }) {
+  // Les commentaires sont cachés au départ
+  const [showComments, setShowComments] = useState(false);
+
   return (
     <article className="flex flex-col gap-6 rounded-[10px] border border-solid border-grey-200 bg-white p-6 md:px-10">
       <div>
@@ -53,6 +57,46 @@ function TaskItem({ task }) {
           <UserTag key={assignee.user.id} user={assignee.user} />
         ))}
       </div>
+
+      {/* aria-expanded : le lecteur d'écran annonce si la liste est ouverte ou fermée */}
+      <button
+        className="flex items-center justify-between border-0 border-t border-solid border-grey-200 bg-transparent pt-6 text-sm text-grey-800"
+        type="button"
+        aria-expanded={showComments}
+        onClick={() => setShowComments(!showComments)}
+      >
+        Commentaires ({task.comments.length})
+        <Image
+          className={showComments ? "rotate-180" : ""}
+          src="/icons/chevron.svg"
+          alt=""
+          width={17}
+          height={9}
+        />
+      </button>
+
+      {showComments && (
+        <div className="flex flex-col gap-4">
+          {task.comments.map((comment) => (
+            <div key={comment.id} className="flex items-start gap-3.5">
+              {/* Le nom est écrit dans le commentaire : on cache les initiales au lecteur d'écran */}
+              <span
+                aria-hidden="true"
+                className="flex size-6.75 shrink-0 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
+              >
+                {getInitials(comment.author)}
+              </span>
+              <div className="flex-1 rounded-[10px] bg-grey-100 px-3.5 py-4.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm">{comment.author.name || comment.author.email}</p>
+                  <p className="text-[10px] text-grey-700">{formatDateTime(comment.createdAt)}</p>
+                </div>
+                <p className="mt-4.5 text-[10px]">{comment.content}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

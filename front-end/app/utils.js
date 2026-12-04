@@ -23,6 +23,12 @@ export function formatDate(date) {
   return new Date(date).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 }
 
+// Date et heure d'un commentaire : "23 mars, 11:20"
+export function formatDateTime(date) {
+  const time = new Date(date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return formatDate(date) + ", " + time;
+}
+
 // Traduit le statut du backend en français
 export function getStatusLabel(status) {
   if (status === "TODO") {
