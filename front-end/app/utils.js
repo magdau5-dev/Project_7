@@ -34,6 +34,21 @@ export function getStatusLabel(status) {
   return "Terminée";
 }
 
+// Numéro de la priorité : 1 = la plus importante.
+// Le backend trie la priorité par ordre alphabétique (HIGH avant LOW...), on trie donc nous-mêmes.
+export function getPriorityNumber(priority) {
+  if (priority === "URGENT") {
+    return 1;
+  }
+  if (priority === "HIGH") {
+    return 2;
+  }
+  if (priority === "MEDIUM") {
+    return 3;
+  }
+  return 4;
+}
+
 // Couleur de l'étiquette selon le statut
 export function getStatusClasses(status) {
   if (status === "TODO") {

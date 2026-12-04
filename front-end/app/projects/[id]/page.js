@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getInitials, formatDate, getStatusLabel, getStatusClasses } from "../../utils";
+import {
+  getInitials,
+  formatDate,
+  getStatusLabel,
+  getStatusClasses,
+  getPriorityNumber,
+} from "../../utils";
 
 // Initiales + nom dans une étiquette grise
 function UserTag({ user }) {
@@ -73,6 +79,8 @@ export default function ProjectPage() {
       const response = await fetch("/api/projects/" + id + "/tasks");
       const data = await response.json();
       if (response.ok) {
+        // De la tâche la plus importante à la moins importante
+        data.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
         setTasks(data);
       }
     }

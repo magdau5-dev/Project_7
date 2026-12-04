@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { formatDate, getStatusLabel, getStatusClasses } from '../utils';
+import { formatDate, getStatusLabel, getStatusClasses, getPriorityNumber } from '../utils';
 
 function TaskCard({ task }) {
   return (
@@ -55,6 +55,8 @@ export default function Dashboard() {
       const response = await fetch('/api/assigned-tasks');
       const data = await response.json();
       if (response.ok) {
+        // De la tâche la plus importante à la moins importante
+        data.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
         setTasks(data);
       }
     }
