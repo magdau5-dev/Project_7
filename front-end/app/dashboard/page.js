@@ -2,36 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-
-// Transforme la date du backend en "9 mars"
-function formatDate(date) {
-  if (!date) {
-    return '';
-  }
-  return new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-}
-
-// Traduit le statut du backend en français
-function getStatusLabel(status) {
-  if (status === 'TODO') {
-    return 'À faire';
-  }
-  if (status === 'IN_PROGRESS') {
-    return 'En cours';
-  }
-  return 'Terminée';
-}
-
-// Couleur de l'étiquette selon le statut
-function getStatusClasses(status) {
-  if (status === 'TODO') {
-    return 'rounded-full bg-red-light px-3 py-1 text-sm text-red-700';
-  }
-  if (status === 'IN_PROGRESS') {
-    return 'rounded-full bg-yellow-light px-3 py-1 text-sm text-yellow-800';
-  }
-  return 'rounded-full bg-green-light px-3 py-1 text-sm text-green-700';
-}
+import { formatDate, getStatusLabel, getStatusClasses } from '../utils';
 
 function TaskCard({ task }) {
   return (

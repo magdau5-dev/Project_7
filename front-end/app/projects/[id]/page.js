@@ -4,12 +4,58 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { getInitials } from "../../utils";
+import { getInitials, formatDate, getStatusLabel, getStatusClasses } from "../../utils";
+
+// Initiales + nom dans une étiquette grise
+function UserTag({ user }) {
+  return (
+    <div className="flex items-center gap-1">
+      {/* Le nom est écrit juste à côté : on cache les initiales au lecteur d'écran */}
+      <span
+        aria-hidden="true"
+        className="flex size-6.75 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
+      >
+        {getInitials(user)}
+      </span>
+      <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+        {user.name || user.email}
+      </span>
+    </div>
+  );
+}
+
+function TaskItem({ task }) {
+  return (
+    <article className="flex flex-col gap-6 rounded-[10px] border border-solid border-grey-200 bg-white p-6 md:px-10">
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="text-lg font-semibold">{task.title}</h3>
+          <span className={getStatusClasses(task.status)}>{getStatusLabel(task.status)}</span>
+        </div>
+        <p className="mt-2 text-sm text-grey-600">{task.description}</p>
+      </div>
+
+      <p className="flex items-center gap-1 text-xs">
+        <span className="text-grey-600">Échéance :</span>
+        <Image src="/icons/calendar.svg" alt="" width={15} height={17} />
+        <span className="text-grey-800">{formatDate(task.dueDate)}</span>
+      </p>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-xs text-grey-600">Assigné à :</p>
+        {task.assignees.map((assignee) => (
+          <UserTag key={assignee.user.id} user={assignee.user} />
+        ))}
+      </div>
+    </article>
+  );
+}
 
 export default function ProjectPage() {
   // L'id vient de l'adresse : /projects/12 → id = "12"
   const { id } = useParams();
   const [project, setProject] = useState(null);
+  const [tasks, setTasks] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -22,7 +68,17 @@ export default function ProjectPage() {
         setError(data.message);
       }
     }
+
+    async function loadTasks() {
+      const response = await fetch("/api/projects/" + id + "/tasks");
+      const data = await response.json();
+      if (response.ok) {
+        setTasks(data);
+      }
+    }
+
     loadProject();
+    loadTasks();
   }, [id]);
 
   // Projet introuvable ou accès refusé
@@ -82,18 +138,18 @@ export default function ProjectPage() {
           </div>
 
           {project.members.map((member) => (
-            <div key={member.user.id} className="flex items-center gap-1">
-              {/* Le nom est écrit juste à côté : on cache les initiales au lecteur d'écran */}
-              <span
-                aria-hidden="true"
-                className="flex size-6.75 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
-              >
-                {getInitials(member.user)}
-              </span>
-              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
-                {member.user.name || member.user.email}
-              </span>
-            </div>
+            <UserTag key={member.user.id} user={member.user} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-8.5 rounded-[10px] border border-solid border-grey-200 bg-white px-4 py-10 lg:mx-17 lg:px-15">
+        <h2 className="text-lg font-semibold text-grey-800">Tâches</h2>
+        <p className="mt-2 text-grey-600">Par ordre de priorité</p>
+
+        <div className="mt-10 flex flex-col gap-4 lg:px-10">
+          {tasks.map((task) => (
+            <TaskItem key={task.id} task={task} />
           ))}
         </div>
       </section>
