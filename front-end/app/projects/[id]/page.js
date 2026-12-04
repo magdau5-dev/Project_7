@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import {
   getStatusClasses,
   getPriorityNumber,
 } from "../../utils";
+import CreateTaskModal from "./CreateTaskModal";
 
 // Initiales + nom dans une étiquette grise
 function UserTag({ user }) {
@@ -159,6 +160,8 @@ export default function ProjectPage() {
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState("");
+  // Permet d'ouvrir la fenêtre "Créer une tâche"
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     async function loadProject() {
@@ -185,6 +188,13 @@ export default function ProjectPage() {
     loadTasks();
   }, [id]);
 
+  // La nouvelle tâche est ajoutée, puis la liste est triée à nouveau par priorité
+  function addTask(task) {
+    const newTasks = [...tasks, task];
+    newTasks.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+    setTasks(newTasks);
+  }
+
   // Projet introuvable ou accès refusé
   if (error) {
     return (
@@ -210,15 +220,26 @@ export default function ProjectPage() {
 
   return (
     <main className="flex flex-1 flex-col px-6 py-19 lg:px-11">
-      <div className="flex items-start gap-4">
-        <Link className="shrink-0" href="/projects" aria-label="Retour aux projets">
-          <Image src="/icons/back.svg" alt="" width={57} height={57} />
-        </Link>
-        <div>
-          <h1 className="text-2xl font-semibold text-grey-800">{project.name}</h1>
-          <p className="mt-3.5 text-lg text-grey-600">{project.description}</p>
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div className="flex items-start gap-4">
+          <Link className="shrink-0" href="/projects" aria-label="Retour aux projets">
+            <Image src="/icons/back.svg" alt="" width={57} height={57} />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-semibold text-grey-800">{project.name}</h1>
+            <p className="mt-3.5 text-lg text-grey-600">{project.description}</p>
+          </div>
         </div>
+        <button
+          className="h-12.5 shrink-0 self-start rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white md:mt-4.25 lg:mr-17"
+          type="button"
+          onClick={() => dialogRef.current.showModal()}
+        >
+          Créer une tâche
+        </button>
       </div>
+
+      <CreateTaskModal dialogRef={dialogRef} projectId={id} onCreated={addTask} />
 
       <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[10px] bg-grey-100 px-6 py-5 lg:mx-17 lg:px-12.5">
         <div className="flex items-center gap-2">
