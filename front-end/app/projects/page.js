@@ -120,6 +120,11 @@ export default function Projects() {
     loadProjects();
   }, []);
 
+  // Le nouveau projet s'affiche en premier, avant les anciens
+  function addProject(project) {
+    setProjects([project, ...projects]);
+  }
+
   return (
     <main className="flex flex-1 flex-col px-6 py-19 lg:px-34">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -136,7 +141,7 @@ export default function Projects() {
         </button>
       </div>
 
-      <CreateProjectModal dialogRef={dialogRef} />
+      <CreateProjectModal dialogRef={dialogRef} onCreated={addProject} />
 
       {/* 1 carte par ligne sur mobile, 2 sur tablette, 3 sur grand écran */}
       <section className="mt-16 grid gap-x-3.5 gap-y-4.5 md:grid-cols-2 xl:grid-cols-3">
