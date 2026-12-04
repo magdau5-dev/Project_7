@@ -42,7 +42,7 @@ function ProjectCard({ project }) {
   }
 
   return (
-    <article className="flex w-full max-w-95 flex-col gap-14 rounded-[10px] border border-solid border-grey-200 bg-white px-8.5 py-7.5">
+    <article className="flex flex-col gap-14 rounded-[10px] border border-solid border-grey-200 bg-white px-8.5 py-7.5">
       <div>
         <h2 className="text-lg font-semibold text-grey-800">{project.name}</h2>
         <p className="mt-2 text-sm text-grey-600">{project.description}</p>
@@ -118,14 +118,14 @@ export default function Projects() {
   }, []);
 
   return (
-    <main className="flex flex-1 flex-col bg-[#f7f8fa] px-6 py-10 text-[#171717] md:px-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="flex flex-1 flex-col px-6 py-19 lg:px-34">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Mes projets</h1>
-          <p className="mt-2 text-sm text-[#595959]">Gérez vos projets</p>
+          <h1 className="text-2xl font-semibold text-grey-800">Mes projets</h1>
+          <p className="mt-3.5 text-lg">Gérez vos projets</p>
         </div>
         <button
-          className="cursor-not-allowed rounded border-0 bg-[#1d1d1d] px-5 py-3 text-white"
+          className="h-12.5 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
           type="button"
           disabled
         >
@@ -133,7 +133,8 @@ export default function Projects() {
         </button>
       </div>
 
-      <section className="mt-8 flex flex-wrap gap-6">
+      {/* 1 carte par ligne sur mobile, 2 sur tablette, 3 sur grand écran */}
+      <section className="mt-16 grid gap-x-3.5 gap-y-4.5 md:grid-cols-2 xl:grid-cols-3">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
