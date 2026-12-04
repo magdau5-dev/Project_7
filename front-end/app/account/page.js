@@ -27,6 +27,9 @@ export default function AccountPage() {
   const [lastName, setLastName] = useState("");
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
+  // Le backend demande l'ancien mot de passe pour en mettre un nouveau
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
 
   // Le bouton reste gris tant que l'email est vide
@@ -71,6 +74,26 @@ export default function AccountPage() {
 
     // Le nouveau nom s'affiche sous le titre
     setFullName(result.name || "");
+
+    // Mot de passe : seulement si l'utilisateur a rempli un des deux champs
+    // (s'il en manque un, le backend renvoie le message d'erreur)
+    if (currentPassword !== "" || newPassword !== "") {
+      const passwordResponse = await fetch("/api/password", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+
+      if (!passwordResponse.ok) {
+        const passwordResult = await passwordResponse.json();
+        setError(passwordResult.message);
+        return;
+      }
+
+      // Mot de passe changé : on vide les deux champs
+      setCurrentPassword("");
+      setNewPassword("");
+    }
   }
 
   return (
@@ -123,6 +146,30 @@ export default function AccountPage() {
             className="mb-6 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <label className="mb-2 text-sm" htmlFor="account-current-password">
+            Mot de passe actuel
+          </label>
+          <input
+            id="account-current-password"
+            type="password"
+            autoComplete="current-password"
+            className="mb-6 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+          />
+
+          <label className="mb-2 text-sm" htmlFor="account-new-password">
+            Nouveau mot de passe
+          </label>
+          <input
+            id="account-new-password"
+            type="password"
+            autoComplete="new-password"
+            className="mb-6 h-13.25 w-full rounded border border-solid border-grey-200 bg-white px-4"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
           />
 
           <button
