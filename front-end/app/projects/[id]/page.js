@@ -13,6 +13,7 @@ import {
   getPriorityNumber,
 } from "../../utils";
 import CreateTaskModal from "./CreateTaskModal";
+import EditTaskModal from "./EditTaskModal";
 
 // Initiales + nom dans une étiquette grise
 function UserTag({ user }) {
@@ -32,7 +33,7 @@ function UserTag({ user }) {
   );
 }
 
-function TaskItem({ task }) {
+function TaskItem({ task, onUpdated }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
   // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
@@ -67,12 +68,15 @@ function TaskItem({ task }) {
 
   return (
     <article className="flex flex-col gap-6 rounded-[10px] border border-solid border-grey-200 bg-white p-6 md:px-10">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg font-semibold">{task.title}</h3>
-          <span className={getStatusClasses(task.status)}>{getStatusLabel(task.status)}</span>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-semibold">{task.title}</h3>
+            <span className={getStatusClasses(task.status)}>{getStatusLabel(task.status)}</span>
+          </div>
+          <p className="mt-2 text-sm text-grey-600">{task.description}</p>
         </div>
-        <p className="mt-2 text-sm text-grey-600">{task.description}</p>
+        <EditTaskModal task={task} onUpdated={onUpdated} />
       </div>
 
       <p className="flex items-center gap-1 text-xs">
@@ -195,6 +199,17 @@ export default function ProjectPage() {
     setTasks(newTasks);
   }
 
+  // Remplace l'ancienne version de la tâche par la tâche modifiée
+  function updateTask(updatedTask) {
+    const newTasks = tasks.map((item) => {
+      if (item.id === updatedTask.id) {
+        return updatedTask;
+      }
+      return item;
+    });
+    setTasks(newTasks);
+  }
+
   // Projet introuvable ou accès refusé
   if (error) {
     return (
@@ -284,7 +299,7 @@ export default function ProjectPage() {
 
         <div className="mt-10 flex flex-col gap-4 lg:px-10">
           {tasks.map((task) => (
-            <TaskItem key={task.id} task={task} />
+            <TaskItem key={task.id} task={task} onUpdated={updateTask} />
           ))}
         </div>
       </section>
