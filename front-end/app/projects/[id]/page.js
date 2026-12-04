@@ -211,8 +211,13 @@ export default function ProjectPage() {
     return <main className="flex-1" />;
   }
 
-  // L'équipe = le propriétaire + les membres
-  const teamSize = project.members.length + 1;
+  // Les personnes du projet = le propriétaire + les membres
+  const people = [project.owner];
+  for (const member of project.members) {
+    people.push(member.user);
+  }
+
+  const teamSize = people.length;
   let teamText = teamSize + " personnes";
   if (teamSize === 1) {
     teamText = "1 personne";
@@ -239,7 +244,12 @@ export default function ProjectPage() {
         </button>
       </div>
 
-      <CreateTaskModal dialogRef={dialogRef} projectId={id} onCreated={addTask} />
+      <CreateTaskModal
+        dialogRef={dialogRef}
+        projectId={id}
+        people={people}
+        onCreated={addTask}
+      />
 
       <section className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-[10px] bg-grey-100 px-6 py-5 lg:mx-17 lg:px-12.5">
         <div className="flex items-center gap-2">

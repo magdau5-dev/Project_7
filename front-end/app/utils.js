@@ -15,6 +15,17 @@ export function getInitials(user) {
   return firstName.charAt(0) + lastName.charAt(0);
 }
 
+// Texte du champ de choix des collaborateurs, comme sur la maquette
+export function getCollaboratorsText(count) {
+  if (count === 0) {
+    return "Choisir un ou plusieurs collaborateurs";
+  }
+  if (count === 1) {
+    return "1 collaborateur";
+  }
+  return count + " collaborateurs";
+}
+
 // Transforme la date du backend en "9 mars"
 export function formatDate(date) {
   if (!date) {

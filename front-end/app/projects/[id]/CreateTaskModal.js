@@ -2,12 +2,24 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { getCollaboratorsText } from "../../utils";
 
-export default function CreateTaskModal({ dialogRef, projectId, onCreated }) {
+export default function CreateTaskModal({ dialogRef, projectId, people, onCreated }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
+  // Id des personnes cochées
+  const [assigneeIds, setAssigneeIds] = useState([]);
   const [error, setError] = useState("");
+
+  // Coche ou décoche une personne
+  function toggleAssignee(userId) {
+    if (assigneeIds.includes(userId)) {
+      setAssigneeIds(assigneeIds.filter((item) => item !== userId));
+    } else {
+      setAssigneeIds([...assigneeIds, userId]);
+    }
+  }
 
   // Le bouton reste gris tant qu'un champ obligatoire est vide
   const isFormEmpty = title === "" || description === "" || dueDate === "";
@@ -20,7 +32,7 @@ export default function CreateTaskModal({ dialogRef, projectId, onCreated }) {
     const response = await fetch("/api/projects/" + projectId + "/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description, dueDate }),
+      body: JSON.stringify({ title, description, dueDate, assigneeIds }),
     });
     const result = await response.json();
 
@@ -34,6 +46,7 @@ export default function CreateTaskModal({ dialogRef, projectId, onCreated }) {
     setTitle("");
     setDescription("");
     setDueDate("");
+    setAssigneeIds([]);
     dialogRef.current.close();
   }
 
@@ -100,6 +113,31 @@ export default function CreateTaskModal({ dialogRef, projectId, onCreated }) {
           value={dueDate}
           onChange={(e) => setDueDate(e.target.value)}
         />
+
+        {/* fieldset + legend : regroupe les cases à cocher sous le titre "Assigné à" */}
+        <fieldset className="mb-6 border-0">
+          <legend className="mb-2 text-sm">Assigné à :</legend>
+          {/* details + summary : la liste s'ouvre et se ferme au clic */}
+          <details className="rounded border border-solid border-grey-200 bg-white">
+            <summary className="flex h-13.25 cursor-pointer items-center justify-between px-4 text-xs text-grey-600">
+              {getCollaboratorsText(assigneeIds.length)}
+              <Image className="rotate-180" src="/icons/chevron.svg" alt="" width={17} height={9} />
+            </summary>
+            <div className="px-4 pb-4">
+              {people.map((person) => (
+                <label key={person.id} className="mt-3 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="accent-orange"
+                    checked={assigneeIds.includes(person.id)}
+                    onChange={() => toggleAssignee(person.id)}
+                  />
+                  {person.name || person.email}
+                </label>
+              ))}
+            </div>
+          </details>
+        </fieldset>
 
         <button
           className={isFormEmpty ? "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-200 px-6 text-base text-grey-400" : "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"}

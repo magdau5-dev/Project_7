@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { getCollaboratorsText } from "../utils";
 
 export default function CreateProjectModal({ dialogRef, onCreated }) {
   const [name, setName] = useState("");
@@ -15,15 +16,6 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
 
   // Le bouton reste gris tant qu'un champ obligatoire est vide
   const isFormEmpty = name === "" || description === "";
-
-  // Texte affiché dans le champ, comme sur la maquette
-  let contributorsText = "Choisir un ou plusieurs collaborateurs";
-  if (contributors.length === 1) {
-    contributorsText = "1 collaborateur";
-  }
-  if (contributors.length > 1) {
-    contributorsText = contributors.length + " collaborateurs";
-  }
 
   async function handleSearch(event) {
     const text = event.target.value;
@@ -135,7 +127,7 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
           {/* details + summary : la liste s'ouvre et se ferme au clic */}
           <details className="rounded border border-solid border-grey-200 bg-white">
             <summary className="flex h-13.25 cursor-pointer items-center justify-between px-4 text-xs text-grey-600">
-              {contributorsText}
+              {getCollaboratorsText(contributors.length)}
               <Image className="rotate-180" src="/icons/chevron.svg" alt="" width={17} height={9} />
             </summary>
             <div className="px-4 pb-4">
