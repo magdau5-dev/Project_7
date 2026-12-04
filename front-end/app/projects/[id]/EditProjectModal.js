@@ -1,11 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { getCollaboratorsText } from "../../utils";
 
 // Lien "Modifier" à côté du nom du projet + fenêtre "Modifier un projet"
-export default function EditProjectModal({ project, onUpdated }) {
+export default function EditProjectModal({ project, isOwner, onUpdated }) {
+  const router = useRouter();
   // Permet d'ouvrir et de fermer la fenêtre
   const dialogRef = useRef(null);
   const [name, setName] = useState("");
@@ -135,6 +137,29 @@ export default function EditProjectModal({ project, onUpdated }) {
     dialogRef.current.close();
   }
 
+  async function handleDelete() {
+    // Le navigateur demande de confirmer : OK = true, Annuler = false
+    const confirmed = window.confirm("Supprimer ce projet ?");
+    if (!confirmed) {
+      return;
+    }
+    setError("");
+
+    const response = await fetch("/api/projects/" + project.id, {
+      method: "DELETE",
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      setError(result.message);
+      return;
+    }
+
+    // Le projet n'existe plus : on retourne à la liste des projets
+    dialogRef.current.close();
+    router.push("/projects");
+  }
+
   return (
     <>
       {/* Texte en orange-dark : l'orange de la maquette n'est pas assez contrasté */}
@@ -240,13 +265,25 @@ export default function EditProjectModal({ project, onUpdated }) {
             </details>
           </fieldset>
 
-          <button
-            className={isFormEmpty ? "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-200 px-18.5 text-base text-grey-400" : "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-800 px-18.5 text-base text-white"}
-            type="submit"
-            disabled={isFormEmpty}
-          >
-            Enregistrer
-          </button>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <button
+              className={isFormEmpty ? "h-12.5 rounded-[10px] border-0 bg-grey-200 px-18.5 text-base text-grey-400" : "h-12.5 rounded-[10px] border-0 bg-grey-800 px-18.5 text-base text-white"}
+              type="submit"
+              disabled={isFormEmpty}
+            >
+              Enregistrer
+            </button>
+            {/* Seul le propriétaire peut supprimer le projet (un admin ne peut pas) */}
+            {isOwner && (
+              <button
+                className="h-12.5 rounded-[10px] border border-solid border-orange bg-white px-18.5 text-base text-orange-dark"
+                type="button"
+                onClick={handleDelete}
+              >
+                Supprimer
+              </button>
+            )}
+          </div>
         </form>
       </dialog>
     </>

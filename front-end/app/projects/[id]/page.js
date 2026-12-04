@@ -169,6 +169,8 @@ export default function ProjectPage() {
   const { id } = useParams();
   const [project, setProject] = useState(null);
   const [tasks, setTasks] = useState([]);
+  // Personne connectée
+  const [user, setUser] = useState(null);
   const [error, setError] = useState("");
   // Permet d'ouvrir la fenêtre "Créer une tâche"
   const dialogRef = useRef(null);
@@ -194,8 +196,17 @@ export default function ProjectPage() {
       }
     }
 
+    async function loadUser() {
+      const response = await fetch("/api/profile");
+      const data = await response.json();
+      if (response.ok) {
+        setUser(data);
+      }
+    }
+
     loadProject();
     loadTasks();
+    loadUser();
   }, [id]);
 
   // La nouvelle tâche est ajoutée, puis la liste est triée à nouveau par priorité
@@ -248,6 +259,12 @@ export default function ProjectPage() {
     people.push(member.user);
   }
 
+  // Vrai si la personne connectée est le propriétaire du projet
+  let isOwner = false;
+  if (user && user.id === project.owner.id) {
+    isOwner = true;
+  }
+
   const teamSize = people.length;
   let teamText = teamSize + " personnes";
   if (teamSize === 1) {
@@ -266,7 +283,11 @@ export default function ProjectPage() {
               <h1 className="text-2xl font-semibold text-grey-800">{project.name}</h1>
               {/* Seul un administrateur du projet peut le modifier */}
               {project.userRole === "ADMIN" && (
-                <EditProjectModal project={project} onUpdated={updateProject} />
+                <EditProjectModal
+                  project={project}
+                  isOwner={isOwner}
+                  onUpdated={updateProject}
+                />
               )}
             </div>
             <p className="mt-3.5 text-lg text-grey-600">{project.description}</p>
