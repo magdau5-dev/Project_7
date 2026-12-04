@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { getCollaboratorsText } from "../utils";
 
@@ -13,6 +13,20 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
   // Texte tapé dans la recherche et utilisateurs trouvés
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState([]);
+  // Personne connectée : elle sera propriétaire du projet
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      const response = await fetch("/api/profile");
+      const data = await response.json();
+      if (response.ok) {
+        setCurrentUser(data);
+      }
+    }
+
+    loadUser();
+  }, []);
 
   // Le bouton reste gris tant qu'un champ obligatoire est vide
   const isFormEmpty = name === "" || description === "";
@@ -30,7 +44,12 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
     const response = await fetch("/api/users/search?query=" + encodeURIComponent(text));
     const data = await response.json();
     if (response.ok) {
-      setUsers(data);
+      // On enlève la personne connectée : elle est déjà propriétaire du projet
+      let found = data;
+      if (currentUser) {
+        found = data.filter((user) => user.id !== currentUser.id);
+      }
+      setUsers(found);
     }
   }
 
