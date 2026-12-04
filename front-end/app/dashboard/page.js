@@ -48,6 +48,8 @@ function TaskCard({ task }) {
 export default function Dashboard() {
   const [view, setView] = useState('list');
   const [tasks, setTasks] = useState([]);
+  // Texte tapé dans "Rechercher une tâche"
+  const [search, setSearch] = useState('');
 
   // Au chargement de la page, on récupère les tâches assignées
   useEffect(() => {
@@ -62,6 +64,13 @@ export default function Dashboard() {
     }
     loadTasks();
   }, []);
+
+  // On garde seulement les tâches dont le titre contient le texte cherché
+  let shownTasks = tasks;
+  if (search !== '') {
+    const text = search.toLowerCase();
+    shownTasks = tasks.filter((task) => task.title.toLowerCase().includes(text));
+  }
 
   return (
     <main className="flex flex-1 flex-col bg-[#f7f8fa] px-6 py-10 text-[#171717] md:px-12">
@@ -102,8 +111,29 @@ export default function Dashboard() {
 
       {view === 'list' ? (
         <section className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-6">
-          <h2 className="font-bold">Mes tâches assignées</h2>
-          {tasks.map((task) => (
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-bold">Mes tâches assignées</h2>
+
+            {/* La loupe est une image : on la place par-dessus le champ */}
+            <div className="relative w-full sm:w-89.25">
+              <input
+                type="search"
+                aria-label="Rechercher une tâche"
+                placeholder="Rechercher une tâche"
+                className="h-15.75 w-full rounded-lg border border-solid border-grey-200 bg-white pr-14 pl-8 text-sm placeholder:text-grey-600"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <Image
+                className="pointer-events-none absolute top-1/2 right-8 -translate-y-1/2"
+                src="/icons/search.svg"
+                alt=""
+                width={14}
+                height={14}
+              />
+            </div>
+          </div>
+          {shownTasks.map((task) => (
             <TaskCard key={task.id} task={task} />
           ))}
         </section>
