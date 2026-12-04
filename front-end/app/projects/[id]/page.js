@@ -216,14 +216,9 @@ export default function ProjectPage() {
     setTasks(newTasks);
   }
 
-  // Le backend ne renvoie pas le rôle de l'utilisateur :
-  // on change seulement le nom et la description du projet
+  // Le projet rechargé (nom, description, membres) remplace l'ancien
   function updateProject(updatedProject) {
-    setProject({
-      ...project,
-      name: updatedProject.name,
-      description: updatedProject.description,
-    });
+    setProject(updatedProject);
   }
 
   // Enlève la tâche supprimée de la liste
