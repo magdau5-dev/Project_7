@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { getCollaboratorsText } from "../../utils";
+import { getCollaboratorsText, getStatusLabel, getStatusClasses } from "../../utils";
 
 export default function CreateTaskModal({ dialogRef, projectId, people, onCreated }) {
   const [title, setTitle] = useState("");
@@ -10,6 +10,7 @@ export default function CreateTaskModal({ dialogRef, projectId, people, onCreate
   const [dueDate, setDueDate] = useState("");
   // Id des personnes cochées
   const [assigneeIds, setAssigneeIds] = useState([]);
+  const [status, setStatus] = useState("TODO");
   const [error, setError] = useState("");
 
   // Coche ou décoche une personne
@@ -41,12 +42,27 @@ export default function CreateTaskModal({ dialogRef, projectId, people, onCreate
       return;
     }
 
+    let task = result;
+
+    // Le backend crée toujours la tâche "À faire" : si un autre statut est choisi, on le change ensuite
+    if (status !== "TODO") {
+      const updateResponse = await fetch("/api/projects/" + projectId + "/tasks/" + task.id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      if (updateResponse.ok) {
+        task = await updateResponse.json();
+      }
+    }
+
     // Tâche créée : on l'ajoute à la liste, on vide les champs et on ferme
-    onCreated(result);
+    onCreated(task);
     setTitle("");
     setDescription("");
     setDueDate("");
     setAssigneeIds([]);
+    setStatus("TODO");
     dialogRef.current.close();
   }
 
@@ -137,6 +153,24 @@ export default function CreateTaskModal({ dialogRef, projectId, people, onCreate
               ))}
             </div>
           </details>
+        </fieldset>
+
+        <fieldset className="border-0">
+          <legend className="mb-4 text-sm">Statut :</legend>
+          <div className="flex flex-wrap gap-2">
+            {["TODO", "IN_PROGRESS", "DONE"].map((item) => (
+              // aria-pressed : le lecteur d'écran annonce le statut choisi
+              <button
+                key={item}
+                className={status === item ? getStatusClasses(item) + " border-2 border-solid border-current" : getStatusClasses(item) + " border-2 border-solid border-transparent"}
+                type="button"
+                aria-pressed={status === item}
+                onClick={() => setStatus(item)}
+              >
+                {getStatusLabel(item)}
+              </button>
+            ))}
+          </div>
         </fieldset>
 
         <button
