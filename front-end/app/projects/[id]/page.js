@@ -34,7 +34,7 @@ function UserTag({ user }) {
   );
 }
 
-function TaskItem({ task, people, onUpdated, onDeleted }) {
+function TaskItem({ task, people, user, onUpdated, onDeleted }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
   // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
@@ -142,14 +142,22 @@ function TaskItem({ task, people, onUpdated, onDeleted }) {
                 {error}
               </p>
             )}
-            {/* ml-10.25 : le champ est aligné avec les commentaires au-dessus */}
-            <textarea
-              aria-label="Ajouter un commentaire"
-              placeholder="Ajouter un commentaire..."
-              className="h-20.75 resize-none rounded-[10px] border-0 bg-grey-50 px-3.5 py-4.5 text-[10px] placeholder:text-grey-700 md:ml-10.25"
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
-            />
+            <div className="flex items-start gap-3.5">
+              {/* Initiales de la personne connectée : décoratives pour le lecteur d'écran */}
+              <span
+                aria-hidden="true"
+                className="flex size-6.75 shrink-0 items-center justify-center rounded-full border border-solid border-white bg-orange-light text-[10px] uppercase"
+              >
+                {user && getInitials(user)}
+              </span>
+              <textarea
+                aria-label="Ajouter un commentaire"
+                placeholder="Ajouter un commentaire..."
+                className="h-20.75 flex-1 resize-none rounded-[10px] border-0 bg-grey-50 px-3.5 py-4.5 text-[10px] placeholder:text-grey-700"
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+              />
+            </div>
             <button
               className={newComment === "" ? "h-12.5 self-end rounded-[10px] border-0 bg-grey-200 px-18.5 text-grey-400" : "h-12.5 self-end rounded-[10px] border-0 bg-grey-800 px-18.5 text-white"}
               type="submit"
@@ -346,6 +354,7 @@ export default function ProjectPage() {
               key={task.id}
               task={task}
               people={people}
+              user={user}
               onUpdated={updateTask}
               onDeleted={deleteTask}
             />
