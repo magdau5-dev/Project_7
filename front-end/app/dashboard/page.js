@@ -6,35 +6,35 @@ import { formatDate, getStatusLabel, getStatusClasses, getPriorityNumber } from 
 
 function TaskCard({ task }) {
   return (
-    <article className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+    <article className="rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-6.25 md:px-10">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-bold">{task.title}</h3>
-          <p className="mt-1 text-sm text-[#595959]">{task.description}</p>
+          <h3 className="text-lg font-semibold text-black">{task.title}</h3>
+          <p className="mt-1.75 text-sm text-grey-600">{task.description}</p>
         </div>
         <span className={getStatusClasses(task.status)}>
           {getStatusLabel(task.status)}
         </span>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-grey-600">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3.75 text-xs text-grey-600">
           <span className="flex items-center gap-2">
             <Image src="/icons/folder-grey.svg" alt="Projet" width={18} height={14} />
             {task.project.name}
           </span>
-          <span aria-hidden="true">|</span>
+          <span className="text-grey-400" aria-hidden="true">|</span>
           <span className="flex items-center gap-2">
             <Image src="/icons/calendar.svg" alt="Échéance" width={15} height={17} />
             {formatDate(task.dueDate)}
           </span>
-          <span aria-hidden="true">|</span>
+          <span className="text-grey-400" aria-hidden="true">|</span>
           <span className="flex items-center gap-2">
             <Image src="/icons/comment.svg" alt="Commentaires" width={15} height={15} />
             {task.comments.length}
           </span>
         </div>
         <button
-          className="cursor-not-allowed rounded border-0 bg-[#1d1d1d] px-4 py-2 text-sm text-white"
+          className="h-12.5 w-30.25 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 text-base text-white"
           type="button"
           disabled
         >
@@ -72,17 +72,22 @@ export default function Dashboard() {
     shownTasks = tasks.filter((task) => task.title.toLowerCase().includes(text));
   }
 
+  // Les trois colonnes du Kanban
+  const todoTasks = tasks.filter((task) => task.status === 'TODO');
+  const inProgressTasks = tasks.filter((task) => task.status === 'IN_PROGRESS');
+  const doneTasks = tasks.filter((task) => task.status === 'DONE');
+
   return (
-    <main className="flex flex-1 flex-col bg-[#f7f8fa] px-6 py-10 text-[#171717] md:px-12">
+    <main className="flex flex-1 flex-col px-6 py-14 lg:px-25 lg:py-22">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Tableau de bord</h1>
-          <p className="mt-2 text-sm text-[#595959]">
+          <h1 className="text-2xl font-semibold text-grey-800">Tableau de bord</h1>
+          <p className="mt-3.5 text-lg text-black">
             Voici un aperçu de vos projets et tâches.
           </p>
         </div>
         <button
-          className="cursor-not-allowed rounded border-0 bg-[#1d1d1d] px-5 py-3 text-white"
+          className="h-12.5 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
           type="button"
           disabled
         >
@@ -90,29 +95,34 @@ export default function Dashboard() {
         </button>
       </div>
 
-      <div className="mt-8 flex gap-2" role="group" aria-label="Affichage des tâches">
+      <div className="mt-15 flex gap-2.5" role="group" aria-label="Affichage des tâches">
         <button
-          className={view === 'list' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-orange-dark' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
+          className={view === 'list' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-4 py-3.5 text-sm text-orange-dark' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-4 py-3.5 text-sm text-orange-dark'}
           type="button"
           aria-pressed={view === 'list'}
           onClick={() => setView('list')}
         >
+          <Image src="/icons/list.svg" alt="" width={16} height={16} />
           Liste
         </button>
         <button
-          className={view === 'kanban' ? 'rounded border-0 bg-[#ffeadb] px-4 py-2 text-sm text-orange-dark' : 'rounded border-0 bg-white px-4 py-2 text-sm text-[#595959]'}
+          className={view === 'kanban' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-4 py-3.5 text-sm text-orange-dark' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-4 py-3.5 text-sm text-orange-dark'}
           type="button"
           aria-pressed={view === 'kanban'}
           onClick={() => setView('kanban')}
         >
+          <Image src="/icons/kanban.svg" alt="" width={15} height={17} />
           Kanban
         </button>
       </div>
 
       {view === 'list' ? (
-        <section className="mt-4 rounded border border-solid border-[#e5e5e5] bg-white p-6">
+        <section className="mt-7.5 rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-10 md:px-14.75">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="font-bold">Mes tâches assignées</h2>
+            <div>
+              <h2 className="text-lg font-semibold text-grey-800">Mes tâches assignées</h2>
+              <p className="mt-2 text-grey-600">Par ordre de priorité</p>
+            </div>
 
             {/* La loupe est une image : on la place par-dessus le champ */}
             <div className="relative w-full sm:w-89.25">
@@ -133,29 +143,54 @@ export default function Dashboard() {
               />
             </div>
           </div>
-          {shownTasks.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))}
+
+          <div className="mt-10 flex flex-col gap-4">
+            {shownTasks.map((task) => (
+              <TaskCard key={task.id} task={task} />
+            ))}
+          </div>
         </section>
       ) : (
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <section className="rounded border border-solid border-[#e5e5e5] bg-white p-6">
-            <h2 className="font-bold">À faire</h2>
-            {tasks.filter((task) => task.status === 'TODO').map((task) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
+        <div className="mt-12.75 grid gap-5.5 xl:grid-cols-3">
+          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+            {/* Le nombre de tâches est affiché à côté du titre */}
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-grey-800">À faire</h2>
+              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                {todoTasks.length}
+              </span>
+            </div>
+            <div className="mt-10 flex flex-col gap-4">
+              {todoTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+            </div>
           </section>
-          <section className="rounded border border-solid border-[#e5e5e5] bg-white p-6">
-            <h2 className="font-bold">En cours</h2>
-            {tasks.filter((task) => task.status === 'IN_PROGRESS').map((task) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
+          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-grey-800">En cours</h2>
+              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                {inProgressTasks.length}
+              </span>
+            </div>
+            <div className="mt-10 flex flex-col gap-4">
+              {inProgressTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+            </div>
           </section>
-          <section className="rounded border border-solid border-[#e5e5e5] bg-white p-6">
-            <h2 className="font-bold">Terminées</h2>
-            {tasks.filter((task) => task.status === 'DONE').map((task) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
+          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-grey-800">Terminées</h2>
+              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                {doneTasks.length}
+              </span>
+            </div>
+            <div className="mt-10 flex flex-col gap-4">
+              {doneTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
+            </div>
           </section>
         </div>
       )}

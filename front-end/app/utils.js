@@ -67,12 +67,13 @@ export function getPriorityNumber(priority) {
 }
 
 // Couleur de l'étiquette selon le statut
+// whitespace-nowrap : "À faire" reste sur une seule ligne
 export function getStatusClasses(status) {
   if (status === "TODO") {
-    return "rounded-full bg-red-light px-3 py-1 text-sm text-red-700";
+    return "rounded-full bg-red-light px-3 py-1 text-sm whitespace-nowrap text-red-700";
   }
   if (status === "IN_PROGRESS") {
-    return "rounded-full bg-yellow-light px-3 py-1 text-sm text-yellow-800";
+    return "rounded-full bg-yellow-light px-3 py-1 text-sm whitespace-nowrap text-yellow-800";
   }
-  return "rounded-full bg-green-light px-3 py-1 text-sm text-green-700";
+  return "rounded-full bg-green-light px-3 py-1 text-sm whitespace-nowrap text-green-700";
 }
