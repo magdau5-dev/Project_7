@@ -179,6 +179,8 @@ export default function ProjectPage() {
   const [tasks, setTasks] = useState([]);
   // Personne connectée
   const [user, setUser] = useState(null);
+  // Statut choisi dans le filtre ("" = toutes les tâches)
+  const [statusFilter, setStatusFilter] = useState("");
   const [error, setError] = useState("");
   // Permet d'ouvrir la fenêtre "Créer une tâche"
   const dialogRef = useRef(null);
@@ -273,6 +275,12 @@ export default function ProjectPage() {
     isOwner = true;
   }
 
+  // Tâches affichées : toutes, ou seulement celles du statut choisi
+  let shownTasks = tasks;
+  if (statusFilter !== "") {
+    shownTasks = tasks.filter((task) => task.status === statusFilter);
+  }
+
   const teamSize = people.length;
   let teamText = teamSize + " personnes";
   if (teamSize === 1) {
@@ -345,11 +353,40 @@ export default function ProjectPage() {
       </section>
 
       <section className="mt-8.5 rounded-[10px] border border-solid border-grey-200 bg-white px-4 py-10 lg:mx-17 lg:px-15">
-        <h2 className="text-lg font-semibold text-grey-800">Tâches</h2>
-        <p className="mt-2 text-grey-600">Par ordre de priorité</p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold text-grey-800">Tâches</h2>
+            <p className="mt-2 text-grey-600">Par ordre de priorité</p>
+          </div>
+
+          {/* select : liste déroulante du navigateur, utilisable au clavier */}
+          <div className="relative">
+            <select
+              aria-label="Filtrer par statut"
+              className="h-15.75 w-38 cursor-pointer appearance-none rounded-lg border border-solid border-grey-200 bg-white px-8 text-sm text-grey-600"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="">Statut</option>
+              {["TODO", "IN_PROGRESS", "DONE"].map((item) => (
+                <option key={item} value={item}>
+                  {getStatusLabel(item)}
+                </option>
+              ))}
+            </select>
+            {/* La flèche est une image : on la place par-dessus la liste */}
+            <Image
+              className="pointer-events-none absolute top-1/2 right-8 -translate-y-1/2 rotate-180"
+              src="/icons/chevron.svg"
+              alt=""
+              width={17}
+              height={9}
+            />
+          </div>
+        </div>
 
         <div className="mt-10 flex flex-col gap-4 lg:px-10">
-          {tasks.map((task) => (
+          {shownTasks.map((task) => (
             <TaskItem
               key={task.id}
               task={task}
