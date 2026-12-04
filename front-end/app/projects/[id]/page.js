@@ -181,6 +181,8 @@ export default function ProjectPage() {
   const [user, setUser] = useState(null);
   // Statut choisi dans le filtre ("" = toutes les tâches)
   const [statusFilter, setStatusFilter] = useState("");
+  // Texte tapé dans "Rechercher une tâche"
+  const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   // Permet d'ouvrir la fenêtre "Créer une tâche"
   const dialogRef = useRef(null);
@@ -281,6 +283,13 @@ export default function ProjectPage() {
     shownTasks = tasks.filter((task) => task.status === statusFilter);
   }
 
+  // Recherche : on garde les tâches dont le titre contient le texte tapé
+  // (toLowerCase : "api" trouve aussi "API")
+  if (search !== "") {
+    const text = search.toLowerCase();
+    shownTasks = shownTasks.filter((task) => task.title.toLowerCase().includes(text));
+  }
+
   const teamSize = people.length;
   let teamText = teamSize + " personnes";
   if (teamSize === 1) {
@@ -359,29 +368,50 @@ export default function ProjectPage() {
             <p className="mt-2 text-grey-600">Par ordre de priorité</p>
           </div>
 
-          {/* select : liste déroulante du navigateur, utilisable au clavier */}
-          <div className="relative">
-            <select
-              aria-label="Filtrer par statut"
-              className="h-15.75 w-38 cursor-pointer appearance-none rounded-lg border border-solid border-grey-200 bg-white px-8 text-sm text-grey-600"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="">Statut</option>
-              {["TODO", "IN_PROGRESS", "DONE"].map((item) => (
-                <option key={item} value={item}>
-                  {getStatusLabel(item)}
-                </option>
-              ))}
-            </select>
-            {/* La flèche est une image : on la place par-dessus la liste */}
-            <Image
-              className="pointer-events-none absolute top-1/2 right-8 -translate-y-1/2 rotate-180"
-              src="/icons/chevron.svg"
-              alt=""
-              width={17}
-              height={9}
-            />
+          <div className="flex flex-wrap gap-4">
+            {/* select : liste déroulante du navigateur, utilisable au clavier */}
+            <div className="relative">
+              <select
+                aria-label="Filtrer par statut"
+                className="h-15.75 w-38 cursor-pointer appearance-none rounded-lg border border-solid border-grey-200 bg-white px-8 text-sm text-grey-600"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="">Statut</option>
+                {["TODO", "IN_PROGRESS", "DONE"].map((item) => (
+                  <option key={item} value={item}>
+                    {getStatusLabel(item)}
+                  </option>
+                ))}
+              </select>
+              {/* La flèche est une image : on la place par-dessus la liste */}
+              <Image
+                className="pointer-events-none absolute top-1/2 right-8 -translate-y-1/2 rotate-180"
+                src="/icons/chevron.svg"
+                alt=""
+                width={17}
+                height={9}
+              />
+            </div>
+
+            {/* La loupe est une image : on la place par-dessus le champ */}
+            <div className="relative">
+              <input
+                type="search"
+                aria-label="Rechercher une tâche"
+                placeholder="Rechercher une tâche"
+                className="h-15.75 w-70.75 rounded-lg border border-solid border-grey-200 bg-white pr-14 pl-8 text-sm placeholder:text-grey-600"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <Image
+                className="pointer-events-none absolute top-1/2 right-8 -translate-y-1/2"
+                src="/icons/search.svg"
+                alt=""
+                width={14}
+                height={14}
+              />
+            </div>
           </div>
         </div>
 
