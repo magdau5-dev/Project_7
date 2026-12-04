@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import CreateProjectModal from "./CreateProjectModal";
 
 // "Alice Martin" → "AM"
 function getInitials(user) {
@@ -104,6 +105,8 @@ function ProjectCard({ project }) {
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
+  // Permet d'ouvrir la fenêtre "Créer un projet"
+  const dialogRef = useRef(null);
 
   // Au chargement de la page, on récupère les projets
   useEffect(() => {
@@ -125,13 +128,15 @@ export default function Projects() {
           <p className="mt-3.5 text-lg">Gérez vos projets</p>
         </div>
         <button
-          className="h-12.5 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
+          className="h-12.5 rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
           type="button"
-          disabled
+          onClick={() => dialogRef.current.showModal()}
         >
           + Créer un projet
         </button>
       </div>
+
+      <CreateProjectModal dialogRef={dialogRef} />
 
       {/* 1 carte par ligne sur mobile, 2 sur tablette, 3 sur grand écran */}
       <section className="mt-16 grid gap-x-3.5 gap-y-4.5 md:grid-cols-2 xl:grid-cols-3">
