@@ -7,9 +7,49 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
+  // Emails des collaborateurs cochés
+  const [contributors, setContributors] = useState([]);
+  // Texte tapé dans la recherche et utilisateurs trouvés
+  const [search, setSearch] = useState("");
+  const [users, setUsers] = useState([]);
 
   // Le bouton reste gris tant qu'un champ obligatoire est vide
   const isFormEmpty = name === "" || description === "";
+
+  // Texte affiché dans le champ, comme sur la maquette
+  let contributorsText = "Choisir un ou plusieurs collaborateurs";
+  if (contributors.length === 1) {
+    contributorsText = "1 collaborateur";
+  }
+  if (contributors.length > 1) {
+    contributorsText = contributors.length + " collaborateurs";
+  }
+
+  async function handleSearch(event) {
+    const text = event.target.value;
+    setSearch(text);
+
+    // Le backend cherche à partir de 2 lettres
+    if (text.length < 2) {
+      setUsers([]);
+      return;
+    }
+
+    const response = await fetch("/api/users/search?query=" + encodeURIComponent(text));
+    const data = await response.json();
+    if (response.ok) {
+      setUsers(data);
+    }
+  }
+
+  // Coche ou décoche un collaborateur
+  function toggleContributor(email) {
+    if (contributors.includes(email)) {
+      setContributors(contributors.filter((item) => item !== email));
+    } else {
+      setContributors([...contributors, email]);
+    }
+  }
 
   async function handleSubmit(event) {
     // Empêche le rechargement de la page
@@ -19,7 +59,7 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
     const response = await fetch("/api/projects", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, description }),
+      body: JSON.stringify({ name, description, contributors }),
     });
     const result = await response.json();
 
@@ -32,6 +72,9 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
     onCreated(result);
     setName("");
     setDescription("");
+    setContributors([]);
+    setSearch("");
+    setUsers([]);
     dialogRef.current.close();
   }
 
@@ -85,6 +128,38 @@ export default function CreateProjectModal({ dialogRef, onCreated }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
+
+        {/* fieldset + legend : regroupe les cases à cocher sous le titre "Contributeurs" */}
+        <fieldset className="mb-6 border-0">
+          <legend className="mb-2 text-sm">Contributeurs</legend>
+          {/* details + summary : la liste s'ouvre et se ferme au clic */}
+          <details className="rounded border border-solid border-grey-200 bg-white">
+            <summary className="flex h-13.25 cursor-pointer items-center justify-between px-4 text-xs text-grey-600">
+              {contributorsText}
+              <Image className="rotate-180" src="/icons/chevron.svg" alt="" width={17} height={9} />
+            </summary>
+            <div className="px-4 pb-4">
+              <input
+                type="search"
+                aria-label="Rechercher un collaborateur"
+                className="h-10 w-full rounded border border-solid border-grey-200 bg-white px-3 text-sm"
+                value={search}
+                onChange={handleSearch}
+              />
+              {users.map((user) => (
+                <label key={user.id} className="mt-3 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="accent-orange"
+                    checked={contributors.includes(user.email)}
+                    onChange={() => toggleContributor(user.email)}
+                  />
+                  {user.name || user.email}
+                </label>
+              ))}
+            </div>
+          </details>
+        </fieldset>
 
         <button
           className={isFormEmpty ? "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-200 px-6 text-base text-grey-400" : "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"}
