@@ -33,7 +33,7 @@ function UserTag({ user }) {
   );
 }
 
-function TaskItem({ task, onUpdated }) {
+function TaskItem({ task, people, onUpdated }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
   // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
@@ -76,7 +76,7 @@ function TaskItem({ task, onUpdated }) {
           </div>
           <p className="mt-2 text-sm text-grey-600">{task.description}</p>
         </div>
-        <EditTaskModal task={task} onUpdated={onUpdated} />
+        <EditTaskModal task={task} people={people} onUpdated={onUpdated} />
       </div>
 
       <p className="flex items-center gap-1 text-xs">
@@ -299,7 +299,7 @@ export default function ProjectPage() {
 
         <div className="mt-10 flex flex-col gap-4 lg:px-10">
           {tasks.map((task) => (
-            <TaskItem key={task.id} task={task} onUpdated={updateTask} />
+            <TaskItem key={task.id} task={task} people={people} onUpdated={updateTask} />
           ))}
         </div>
       </section>

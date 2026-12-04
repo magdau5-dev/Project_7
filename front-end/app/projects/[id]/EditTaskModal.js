@@ -2,15 +2,28 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import { getCollaboratorsText, getStatusLabel, getStatusClasses } from "../../utils";
 
 // Bouton "..." de la carte + fenêtre "Modifier"
-export default function EditTaskModal({ task, onUpdated }) {
+export default function EditTaskModal({ task, people, onUpdated }) {
   // Permet d'ouvrir et de fermer la fenêtre
   const dialogRef = useRef(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
+  // Id des personnes cochées
+  const [assigneeIds, setAssigneeIds] = useState([]);
+  const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+
+  // Coche ou décoche une personne
+  function toggleAssignee(userId) {
+    if (assigneeIds.includes(userId)) {
+      setAssigneeIds(assigneeIds.filter((item) => item !== userId));
+    } else {
+      setAssigneeIds([...assigneeIds, userId]);
+    }
+  }
 
   // Le bouton reste gris tant qu'un champ est vide
   const isFormEmpty = title === "" || description === "" || dueDate === "";
@@ -27,6 +40,14 @@ export default function EditTaskModal({ task, onUpdated }) {
     }
     setDueDate(date);
 
+    // On coche les personnes déjà assignées à la tâche
+    const ids = [];
+    for (const assignee of task.assignees) {
+      ids.push(assignee.user.id);
+    }
+    setAssigneeIds(ids);
+
+    setStatus(task.status);
     setError("");
     dialogRef.current.showModal();
   }
@@ -39,7 +60,7 @@ export default function EditTaskModal({ task, onUpdated }) {
     const response = await fetch("/api/projects/" + task.projectId + "/tasks/" + task.id, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description, dueDate }),
+      body: JSON.stringify({ title, description, dueDate, assigneeIds, status }),
     });
     const result = await response.json();
 
@@ -127,6 +148,49 @@ export default function EditTaskModal({ task, onUpdated }) {
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
           />
+
+          {/* fieldset + legend : regroupe les cases à cocher sous le titre "Assigné à" */}
+          <fieldset className="mb-6 border-0">
+            <legend className="mb-2 text-sm">Assigné à :</legend>
+            {/* details + summary : la liste s'ouvre et se ferme au clic */}
+            <details className="rounded border border-solid border-grey-200 bg-white">
+              <summary className="flex h-13.25 cursor-pointer items-center justify-between px-4 text-xs text-grey-600">
+                {getCollaboratorsText(assigneeIds.length)}
+                <Image className="rotate-180" src="/icons/chevron.svg" alt="" width={17} height={9} />
+              </summary>
+              <div className="px-4 pb-4">
+                {people.map((person) => (
+                  <label key={person.id} className="mt-3 flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="accent-orange"
+                      checked={assigneeIds.includes(person.id)}
+                      onChange={() => toggleAssignee(person.id)}
+                    />
+                    {person.name || person.email}
+                  </label>
+                ))}
+              </div>
+            </details>
+          </fieldset>
+
+          <fieldset className="border-0">
+            <legend className="mb-4 text-sm">Statut :</legend>
+            <div className="flex flex-wrap gap-2">
+              {["TODO", "IN_PROGRESS", "DONE"].map((item) => (
+                // aria-pressed : le lecteur d'écran annonce le statut choisi
+                <button
+                  key={item}
+                  className={status === item ? getStatusClasses(item) + " border-2 border-solid border-current" : getStatusClasses(item) + " border-2 border-solid border-transparent"}
+                  type="button"
+                  aria-pressed={status === item}
+                  onClick={() => setStatus(item)}
+                >
+                  {getStatusLabel(item)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
 
           <button
             className={isFormEmpty ? "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-200 px-18.5 text-base text-grey-400" : "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-800 px-18.5 text-base text-white"}
