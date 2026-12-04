@@ -1,6 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+
+// "Alice Martin" → "AM"
+function getInitials(user) {
+  // Pas de nom : première lettre de l'email
+  if (!user.name) {
+    return user.email.charAt(0);
+  }
+  const words = user.name.split(" ");
+  const firstName = words[0];
+  const lastName = words[1];
+  if (!lastName) {
+    return firstName.charAt(0);
+  }
+  return firstName.charAt(0) + lastName.charAt(0);
+}
 
 function ProjectCard({ project }) {
   const [tasks, setTasks] = useState([]);
@@ -43,6 +59,37 @@ function ProjectCard({ project }) {
       <p className="mt-2 text-sm text-[#595959]">
         {doneTasks}/{tasks.length} tâches terminées
       </p>
+
+      {/* L'équipe = le propriétaire + les membres */}
+      <p className="mt-8 flex items-center gap-2 text-[10px] text-grey-600">
+        <Image src="/icons/team.svg" alt="" width={12} height={11} />
+        Équipe ({project.members.length + 1})
+      </p>
+      <div className="mt-4 flex items-center gap-1">
+        {/* role='img' + aria-label : le lecteur d'écran lit le nom au lieu des initiales */}
+        <span
+          role="img"
+          aria-label={project.owner.name || project.owner.email}
+          className="flex size-6.75 items-center justify-center rounded-full bg-orange-light text-[10px] uppercase"
+        >
+          {getInitials(project.owner)}
+        </span>
+        <span className="rounded-full bg-orange-light px-4 py-1 text-sm text-orange-dark">
+          Propriétaire
+        </span>
+        <div className="flex -space-x-2">
+          {project.members.map((member) => (
+            <span
+              key={member.user.id}
+              role="img"
+              aria-label={member.user.name || member.user.email}
+              className="flex size-6.75 items-center justify-center rounded-full border border-solid border-white bg-grey-200 text-[10px] uppercase"
+            >
+              {getInitials(member.user)}
+            </span>
+          ))}
+        </div>
+      </div>
     </article>
   );
 }
