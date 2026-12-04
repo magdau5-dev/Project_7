@@ -33,7 +33,7 @@ function UserTag({ user }) {
   );
 }
 
-function TaskItem({ task, people, onUpdated }) {
+function TaskItem({ task, people, onUpdated, onDeleted }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
   // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
@@ -76,7 +76,12 @@ function TaskItem({ task, people, onUpdated }) {
           </div>
           <p className="mt-2 text-sm text-grey-600">{task.description}</p>
         </div>
-        <EditTaskModal task={task} people={people} onUpdated={onUpdated} />
+        <EditTaskModal
+          task={task}
+          people={people}
+          onUpdated={onUpdated}
+          onDeleted={onDeleted}
+        />
       </div>
 
       <p className="flex items-center gap-1 text-xs">
@@ -210,6 +215,11 @@ export default function ProjectPage() {
     setTasks(newTasks);
   }
 
+  // Enlève la tâche supprimée de la liste
+  function deleteTask(taskId) {
+    setTasks(tasks.filter((item) => item.id !== taskId));
+  }
+
   // Projet introuvable ou accès refusé
   if (error) {
     return (
@@ -299,7 +309,13 @@ export default function ProjectPage() {
 
         <div className="mt-10 flex flex-col gap-4 lg:px-10">
           {tasks.map((task) => (
-            <TaskItem key={task.id} task={task} people={people} onUpdated={updateTask} />
+            <TaskItem
+              key={task.id}
+              task={task}
+              people={people}
+              onUpdated={updateTask}
+              onDeleted={deleteTask}
+            />
           ))}
         </div>
       </section>

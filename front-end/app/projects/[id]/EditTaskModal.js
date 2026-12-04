@@ -5,7 +5,7 @@ import Image from "next/image";
 import { getCollaboratorsText, getStatusLabel, getStatusClasses } from "../../utils";
 
 // Bouton "..." de la carte + fenêtre "Modifier"
-export default function EditTaskModal({ task, people, onUpdated }) {
+export default function EditTaskModal({ task, people, onUpdated, onDeleted }) {
   // Permet d'ouvrir et de fermer la fenêtre
   const dialogRef = useRef(null);
   const [title, setTitle] = useState("");
@@ -72,6 +72,29 @@ export default function EditTaskModal({ task, people, onUpdated }) {
     // Tâche modifiée : on met à jour la liste et on ferme
     onUpdated(result);
     dialogRef.current.close();
+  }
+
+  async function handleDelete() {
+    // Le navigateur demande de confirmer : OK = true, Annuler = false
+    const confirmed = window.confirm("Supprimer cette tâche ?");
+    if (!confirmed) {
+      return;
+    }
+    setError("");
+
+    const response = await fetch("/api/projects/" + task.projectId + "/tasks/" + task.id, {
+      method: "DELETE",
+    });
+    const result = await response.json();
+
+    if (!response.ok) {
+      setError(result.message);
+      return;
+    }
+
+    // Tâche supprimée : on ferme et on l'enlève de la liste
+    dialogRef.current.close();
+    onDeleted(task.id);
   }
 
   return (
@@ -192,13 +215,23 @@ export default function EditTaskModal({ task, people, onUpdated }) {
             </div>
           </fieldset>
 
-          <button
-            className={isFormEmpty ? "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-200 px-18.5 text-base text-grey-400" : "mt-8 h-12.5 self-start rounded-[10px] border-0 bg-grey-800 px-18.5 text-base text-white"}
-            type="submit"
-            disabled={isFormEmpty}
-          >
-            Enregistrer
-          </button>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <button
+              className={isFormEmpty ? "h-12.5 rounded-[10px] border-0 bg-grey-200 px-18.5 text-base text-grey-400" : "h-12.5 rounded-[10px] border-0 bg-grey-800 px-18.5 text-base text-white"}
+              type="submit"
+              disabled={isFormEmpty}
+            >
+              Enregistrer
+            </button>
+            {/* Texte en orange-dark : l'orange de la maquette n'est pas assez contrasté sur blanc */}
+            <button
+              className="h-12.5 rounded-[10px] border border-solid border-orange bg-white px-18.5 text-base text-orange-dark"
+              type="button"
+              onClick={handleDelete}
+            >
+              Supprimer
+            </button>
+          </div>
         </form>
       </dialog>
     </>
