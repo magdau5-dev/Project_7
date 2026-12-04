@@ -2,6 +2,51 @@
 
 import { useEffect, useState } from "react";
 
+function ProjectCard({ project }) {
+  const [tasks, setTasks] = useState([]);
+
+  // On récupère les tâches du projet pour calculer la progression
+  useEffect(() => {
+    async function loadTasks() {
+      const response = await fetch("/api/projects/" + project.id + "/tasks");
+      const data = await response.json();
+      if (response.ok) {
+        setTasks(data);
+      }
+    }
+    loadTasks();
+  }, [project.id]);
+
+  const doneTasks = tasks.filter((task) => task.status === "DONE").length;
+
+  // Pas de division par 0 si le projet n'a pas encore de tâches
+  let progress = 0;
+  if (tasks.length > 0) {
+    progress = Math.round((doneTasks / tasks.length) * 100);
+  }
+
+  return (
+    <article className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6">
+      <h2 className="font-bold">{project.name}</h2>
+      <p className="mt-2 text-sm text-[#595959]">{project.description}</p>
+
+      <div className="mt-8 flex justify-between text-sm">
+        <label htmlFor={"progress-" + project.id}>Progression</label>
+        <span>{progress}%</span>
+      </div>
+      <progress
+        id={"progress-" + project.id}
+        className="mt-2 h-2 w-full accent-orange"
+        value={progress}
+        max="100"
+      />
+      <p className="mt-2 text-sm text-[#595959]">
+        {doneTasks}/{tasks.length} tâches terminées
+      </p>
+    </article>
+  );
+}
+
 export default function Projects() {
   const [projects, setProjects] = useState([]);
 
@@ -35,13 +80,7 @@ export default function Projects() {
 
       <section className="mt-8 flex flex-wrap gap-6">
         {projects.map((project) => (
-          <article
-            key={project.id}
-            className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6"
-          >
-            <h2 className="font-bold">{project.name}</h2>
-            <p className="mt-2 text-sm text-[#595959]">{project.description}</p>
-          </article>
+          <ProjectCard key={project.id} project={project} />
         ))}
       </section>
     </main>
