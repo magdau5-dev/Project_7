@@ -24,7 +24,7 @@ export default function Header() {
 	const isAccount = pathname === '/account';
 
 	return (
-		<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-4 py-2 shadow-xs md:flex-nowrap md:px-25'>
+		<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-4 py-2 shadow-xs xl:flex-nowrap xl:px-25'>
 			<div className='flex items-center gap-4'>
 				<Link href='/dashboard'>
 					<Image src='/images/logo-orange.svg' alt='Abricot' width={147} height={19} />
@@ -39,9 +39,9 @@ export default function Header() {
 			</div>
 
 			{/* Sur mobile, le menu passe sur une deuxième ligne */}
-			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 md:order-0 md:w-auto'>
+			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 xl:order-0 xl:w-auto'>
 				<Link
-					className={isDashboard ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white md:w-62 md:flex-none md:gap-4 md:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark md:w-62 md:flex-none md:gap-4 md:py-6.75'}
+					className={isDashboard ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white xl:w-62 xl:flex-none xl:gap-4 xl:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark xl:w-62 xl:flex-none xl:gap-4 xl:py-6.75'}
 					href='/dashboard'
 					aria-current={isDashboard ? 'page' : undefined}
 				>
@@ -54,7 +54,7 @@ export default function Header() {
 					Tableau de bord
 				</Link>
 				<Link
-					className={isProjects ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white md:w-62 md:flex-none md:gap-4 md:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark md:w-62 md:flex-none md:gap-4 md:py-6.75'}
+					className={isProjects ? 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-grey-950 py-4 text-white xl:w-62 xl:flex-none xl:gap-4 xl:py-6.75' : 'flex flex-1 items-center justify-center gap-2 rounded-[10px] bg-white py-4 text-orange-dark xl:w-62 xl:flex-none xl:gap-4 xl:py-6.75'}
 					href='/projects'
 					aria-current={isProjects ? 'page' : undefined}
 				>
@@ -69,7 +69,7 @@ export default function Header() {
 			</nav>
 
 			<Link
-				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white md:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm md:size-16.25'}
+				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm xl:size-16.25'}
 				href='/account'
 				aria-label='Mon compte'
 				aria-current={isAccount ? 'page' : undefined}
