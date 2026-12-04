@@ -20,6 +20,8 @@
   --color-grey-200: #e5e7eb;
   --color-grey-400: #9ca3af;
   --color-grey-600: #6b7280;
+  /* Plus foncé que la maquette : pour le texte sur fond gris (WCAG AA) */
+  --color-grey-700: #4b5563;
   --color-grey-800: #1f1f1f;
   --color-grey-950: #0f0f0f;
 

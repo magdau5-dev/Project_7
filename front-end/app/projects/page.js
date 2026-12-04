@@ -4,21 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import CreateProjectModal from "./CreateProjectModal";
-
-// "Alice Martin" → "AM"
-function getInitials(user) {
-  // Pas de nom : première lettre de l'email
-  if (!user.name) {
-    return user.email.charAt(0);
-  }
-  const words = user.name.split(" ");
-  const firstName = words[0];
-  const lastName = words[1];
-  if (!lastName) {
-    return firstName.charAt(0);
-  }
-  return firstName.charAt(0) + lastName.charAt(0);
-}
+import { getInitials } from "../utils";
 
 function ProjectCard({ project }) {
   const [tasks, setTasks] = useState([]);
