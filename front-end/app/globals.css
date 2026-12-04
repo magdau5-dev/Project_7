@@ -57,6 +57,14 @@
     font-family: var(--font-manrope), Arial, sans-serif;
   }
 
+  /* Par défaut, les boutons et les champs n'utilisent pas la police de la page */
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
   * {
     box-sizing: border-box;
     padding: 0;
