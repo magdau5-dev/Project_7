@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import CreateProjectModal from "./CreateProjectModal";
 
 // "Alice Martin" → "AM"
@@ -45,7 +46,11 @@ function ProjectCard({ project }) {
   return (
     <article className="flex flex-col gap-14 rounded-[10px] border border-solid border-grey-200 bg-white px-8.5 py-7.5">
       <div>
-        <h2 className="text-lg font-semibold text-grey-800">{project.name}</h2>
+        <h2 className="text-lg font-semibold text-grey-800">
+          <Link className="hover:underline" href={"/projects/" + project.id}>
+            {project.name}
+          </Link>
+        </h2>
         <p className="mt-2 text-sm text-grey-600">{project.description}</p>
       </div>
 

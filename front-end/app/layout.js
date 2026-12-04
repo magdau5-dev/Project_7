@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Inter, Manrope } from "next/font/google";
 import Header from "./Header";
 import Footer from "./Footer";
@@ -23,9 +24,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${inter.variable} ${manrope.variable}`}>
       <body className="bg-grey-50 text-grey-950">
-        <Header />
+        {/* Header et Footer lisent l'adresse de la page (usePathname) :
+            Next.js demande de les mettre dans <Suspense> pour les pages comme /projects/12 */}
+        <Suspense>
+          <Header />
+        </Suspense>
         {children}
-        <Footer />
+        <Suspense>
+          <Footer />
+        </Suspense>
       </body>
     </html>
   );
