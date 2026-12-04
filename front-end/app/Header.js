@@ -1,12 +1,30 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { getInitials } from './utils';
 
 export default function Header() {
 	const pathname = usePathname();
 	const router = useRouter();
+	// Personne connectée (pour les initiales de l'avatar)
+	const [user, setUser] = useState(null);
+
+	// À chaque changement de page, on recharge la personne connectée
+	// (par exemple juste après la connexion)
+	useEffect(() => {
+		async function loadUser() {
+			const response = await fetch('/api/profile');
+			const data = await response.json();
+			if (response.ok) {
+				setUser(data);
+			}
+		}
+
+		loadUser();
+	}, [pathname]);
 
 	async function handleLogout() {
 		await fetch('/api/logout', { method: 'POST' });
@@ -69,12 +87,12 @@ export default function Header() {
 			</nav>
 
 			<Link
-				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm xl:size-16.25'}
+				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white uppercase xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm uppercase xl:size-16.25'}
 				href='/account'
 				aria-label='Mon compte'
 				aria-current={isAccount ? 'page' : undefined}
 			>
-				AD
+				{user && getInitials(user)}
 			</Link>
 		</header>
 	);
