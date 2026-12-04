@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { formatDate, getStatusLabel, getStatusClasses, getPriorityNumber } from '../utils';
+import CreateProjectModal from '../projects/CreateProjectModal';
 
 function TaskCard({ task }) {
   return (
@@ -33,13 +36,14 @@ function TaskCard({ task }) {
             {task.comments.length}
           </span>
         </div>
-        <button
-          className="h-12.5 w-30.25 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 text-base text-white"
-          type="button"
-          disabled
+        {/* aria-label : le lecteur d'écran sait de quelle tâche il s'agit */}
+        <Link
+          className="flex h-12.5 w-30.25 items-center justify-center rounded-[10px] bg-grey-800 text-base text-white"
+          href={'/projects/' + task.projectId}
+          aria-label={'Voir la tâche ' + task.title}
         >
           Voir
-        </button>
+        </Link>
       </div>
     </article>
   );
@@ -50,6 +54,22 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   // Texte tapé dans "Rechercher une tâche"
   const [search, setSearch] = useState('');
+  // Personne connectée (pour le "Bonjour")
+  const [user, setUser] = useState(null);
+  // Permet d'ouvrir la fenêtre "Créer un projet"
+  const dialogRef = useRef(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    async function loadUser() {
+      const response = await fetch('/api/profile');
+      const data = await response.json();
+      if (response.ok) {
+        setUser(data);
+      }
+    }
+    loadUser();
+  }, []);
 
   // Au chargement de la page, on récupère les tâches assignées
   useEffect(() => {
@@ -72,6 +92,17 @@ export default function Dashboard() {
     shownTasks = tasks.filter((task) => task.title.toLowerCase().includes(text));
   }
 
+  // "Bonjour Alice Martin, voici..." quand on connaît le nom
+  let greeting = 'Bonjour, voici un aperçu de vos projets et tâches';
+  if (user && user.name) {
+    greeting = 'Bonjour ' + user.name + ', voici un aperçu de vos projets et tâches';
+  }
+
+  // Projet créé : on va directement sur sa page
+  function openProject(project) {
+    router.push('/projects/' + project.id);
+  }
+
   // Les trois colonnes du Kanban
   const todoTasks = tasks.filter((task) => task.status === 'TODO');
   const inProgressTasks = tasks.filter((task) => task.status === 'IN_PROGRESS');
@@ -82,18 +113,18 @@ export default function Dashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-grey-800">Tableau de bord</h1>
-          <p className="mt-3.5 text-lg text-black">
-            Voici un aperçu de vos projets et tâches.
-          </p>
+          <p className="mt-3.5 text-lg text-black">{greeting}</p>
         </div>
         <button
-          className="h-12.5 cursor-not-allowed rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
+          className="h-12.5 rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
           type="button"
-          disabled
+          onClick={() => dialogRef.current.showModal()}
         >
           + Créer un projet
         </button>
       </div>
+
+      <CreateProjectModal dialogRef={dialogRef} onCreated={openProject} />
 
       <div className="mt-15 flex gap-2.5" role="group" aria-label="Affichage des tâches">
         <button
