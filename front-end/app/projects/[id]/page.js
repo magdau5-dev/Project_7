@@ -34,6 +34,35 @@ function UserTag({ user }) {
 function TaskItem({ task }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
+  // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
+  const [comments, setComments] = useState(task.comments);
+  const [newComment, setNewComment] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event) {
+    // Empêche le rechargement de la page
+    event.preventDefault();
+    setError("");
+
+    const response = await fetch(
+      "/api/projects/" + task.projectId + "/tasks/" + task.id + "/comments",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: newComment }),
+      },
+    );
+    const result = await response.json();
+
+    if (!response.ok) {
+      setError(result.message);
+      return;
+    }
+
+    // Le nouveau commentaire s'affiche en dernier, et on vide le champ
+    setComments([...comments, result]);
+    setNewComment("");
+  }
 
   return (
     <article className="flex flex-col gap-6 rounded-[10px] border border-solid border-grey-200 bg-white p-6 md:px-10">
@@ -65,7 +94,7 @@ function TaskItem({ task }) {
         aria-expanded={showComments}
         onClick={() => setShowComments(!showComments)}
       >
-        Commentaires ({task.comments.length})
+        Commentaires ({comments.length})
         <Image
           className={showComments ? "rotate-180" : ""}
           src="/icons/chevron.svg"
@@ -77,7 +106,7 @@ function TaskItem({ task }) {
 
       {showComments && (
         <div className="flex flex-col gap-4">
-          {task.comments.map((comment) => (
+          {comments.map((comment) => (
             <div key={comment.id} className="flex items-start gap-3.5">
               {/* Le nom est écrit dans le commentaire : on cache les initiales au lecteur d'écran */}
               <span
@@ -95,6 +124,29 @@ function TaskItem({ task }) {
               </div>
             </div>
           ))}
+
+          <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+            {error && (
+              <p role="alert" className="text-sm text-red-700">
+                {error}
+              </p>
+            )}
+            {/* ml-10.25 : le champ est aligné avec les commentaires au-dessus */}
+            <textarea
+              aria-label="Ajouter un commentaire"
+              placeholder="Ajouter un commentaire..."
+              className="h-20.75 resize-none rounded-[10px] border-0 bg-grey-50 px-3.5 py-4.5 text-[10px] placeholder:text-grey-700 md:ml-10.25"
+              value={newComment}
+              onChange={(e) => setNewComment(e.target.value)}
+            />
+            <button
+              className={newComment === "" ? "h-12.5 self-end rounded-[10px] border-0 bg-grey-200 px-18.5 text-grey-400" : "h-12.5 self-end rounded-[10px] border-0 bg-grey-800 px-18.5 text-white"}
+              type="submit"
+              disabled={newComment === ""}
+            >
+              Envoyer
+            </button>
+          </form>
         </div>
       )}
     </article>
