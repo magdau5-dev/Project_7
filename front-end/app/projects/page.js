@@ -1,4 +1,22 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 export default function Projects() {
+  const [projects, setProjects] = useState([]);
+
+  // Au chargement de la page, on récupère les projets
+  useEffect(() => {
+    async function loadProjects() {
+      const response = await fetch("/api/projects");
+      const data = await response.json();
+      if (response.ok) {
+        setProjects(data);
+      }
+    }
+    loadProjects();
+  }, []);
+
   return (
     <main className="flex flex-1 flex-col bg-[#f7f8fa] px-6 py-10 text-[#171717] md:px-12">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -15,27 +33,16 @@ export default function Projects() {
         </button>
       </div>
 
-      <section className="mt-8">
-        <article className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6">
-          <h2 className="font-bold">Nom du projet</h2>
-          <p className="mt-2 text-sm text-[#595959]">
-            Développement de la nouvelle version de l&apos;API REST avec authentification JWT
-          </p>
-
-          <div className="mt-8 flex justify-between text-sm">
-            <label htmlFor="example-progress">Progression</label>
-            <span>40 %</span>
-          </div>
-          <progress
-            id="example-progress"
-            className="mt-2 h-2 w-full accent-[#c65300]"
-            value="40"
-            max="100"
-          />
-          <p className="mt-2 text-sm text-[#595959]">
-            2 tâches terminées sur 5
-          </p>
-        </article>
+      <section className="mt-8 flex flex-wrap gap-6">
+        {projects.map((project) => (
+          <article
+            key={project.id}
+            className="w-full max-w-sm rounded border border-solid border-[#e5e5e5] bg-white p-6"
+          >
+            <h2 className="font-bold">{project.name}</h2>
+            <p className="mt-2 text-sm text-[#595959]">{project.description}</p>
+          </article>
+        ))}
       </section>
     </main>
   );
