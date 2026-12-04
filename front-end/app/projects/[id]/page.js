@@ -14,6 +14,7 @@ import {
 } from "../../utils";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
+import EditProjectModal from "./EditProjectModal";
 
 // Initiales + nom dans une étiquette grise
 function UserTag({ user }) {
@@ -215,6 +216,16 @@ export default function ProjectPage() {
     setTasks(newTasks);
   }
 
+  // Le backend ne renvoie pas le rôle de l'utilisateur :
+  // on change seulement le nom et la description du projet
+  function updateProject(updatedProject) {
+    setProject({
+      ...project,
+      name: updatedProject.name,
+      description: updatedProject.description,
+    });
+  }
+
   // Enlève la tâche supprimée de la liste
   function deleteTask(taskId) {
     setTasks(tasks.filter((item) => item.id !== taskId));
@@ -256,7 +267,13 @@ export default function ProjectPage() {
             <Image src="/icons/back.svg" alt="" width={57} height={57} />
           </Link>
           <div>
-            <h1 className="text-2xl font-semibold text-grey-800">{project.name}</h1>
+            <div className="flex flex-wrap items-center gap-3.5">
+              <h1 className="text-2xl font-semibold text-grey-800">{project.name}</h1>
+              {/* Seul un administrateur du projet peut le modifier */}
+              {project.userRole === "ADMIN" && (
+                <EditProjectModal project={project} onUpdated={updateProject} />
+              )}
+            </div>
             <p className="mt-3.5 text-lg text-grey-600">{project.description}</p>
           </div>
         </div>
