@@ -15,6 +15,7 @@ import {
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
 import EditProjectModal from "./EditProjectModal";
+import AiTaskModal from "./AiTaskModal";
 
 // Initiales + nom dans une étiquette grise
 function UserTag({ user }) {
@@ -318,13 +319,16 @@ export default function ProjectPage() {
             <p className="mt-3.5 text-lg text-grey-600">{project.description}</p>
           </div>
         </div>
-        <button
-          className="h-12.5 shrink-0 self-start rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white md:mt-4.25 lg:mr-17"
-          type="button"
-          onClick={() => dialogRef.current.showModal()}
-        >
-          Créer une tâche
-        </button>
+        <div className="flex shrink-0 gap-3 self-start md:mt-4.25 lg:mr-17">
+          <button
+            className="h-12.5 rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"
+            type="button"
+            onClick={() => dialogRef.current.showModal()}
+          >
+            Créer une tâche
+          </button>
+          <AiTaskModal project={project} />
+        </div>
       </div>
 
       <CreateTaskModal
