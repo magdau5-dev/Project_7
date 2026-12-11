@@ -4,14 +4,16 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 // Bouton "IA" + fenêtre où l'IA propose des tâches pour le projet
-export default function AiTaskModal({ project }) {
+export default function AiTaskModal({ project, onCreated }) {
   // Permet d'ouvrir et de fermer la fenêtre
   const dialogRef = useRef(null);
   // Texte tapé par l'utilisateur
   const [prompt, setPrompt] = useState("");
   // Tâches proposées par l'IA
   const [tasks, setTasks] = useState([]);
-  // Vrai pendant que l'IA prépare sa réponse
+  // Numéro de la carte en cours de modification (-1 = aucune)
+  const [editingIndex, setEditingIndex] = useState(-1);
+  // Vrai pendant que l'IA ou le serveur travaille
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,7 +42,71 @@ export default function AiTaskModal({ project }) {
 
     // On affiche les tâches proposées et on vide le champ
     setTasks(result);
+    setEditingIndex(-1);
     setPrompt("");
+  }
+
+  // Enlève une tâche proposée de la liste
+  function removeTask(index) {
+    setTasks(tasks.filter((item, i) => i !== index));
+    setEditingIndex(-1);
+  }
+
+  // Ouvre ou ferme la modification d'une carte
+  function toggleEdit(index) {
+    if (editingIndex === index) {
+      setEditingIndex(-1);
+    } else {
+      setEditingIndex(index);
+    }
+  }
+
+  // Remplace le titre et la description d'une tâche proposée
+  function changeTask(index, newTitle, newDescription) {
+    const newTasks = tasks.map((item, i) => {
+      if (i === index) {
+        return { title: newTitle, description: newDescription };
+      }
+      return item;
+    });
+    setTasks(newTasks);
+  }
+
+  // Crée les tâches proposées dans le projet, une par une
+  async function handleAdd() {
+    setError("");
+    setLoading(true);
+    const createdTasks = [];
+
+    for (const task of tasks) {
+      const response = await fetch("/api/projects/" + project.id + "/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: task.title, description: task.description }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        // On s'arrête à la première erreur (titre trop court...)
+        setError(result.message);
+        break;
+      }
+      createdTasks.push(result);
+    }
+
+    setLoading(false);
+    // Les tâches créées apparaissent sur la page du projet
+    onCreated(createdTasks);
+
+    // On garde dans la fenêtre seulement les tâches pas encore créées
+    const remainingTasks = tasks.slice(createdTasks.length);
+    setTasks(remainingTasks);
+    setEditingIndex(-1);
+
+    // Tout est créé : on ferme la fenêtre
+    if (remainingTasks.length === 0) {
+      dialogRef.current.close();
+    }
   }
 
   // Le titre change quand l'IA a proposé des tâches
@@ -92,8 +158,56 @@ export default function AiTaskModal({ project }) {
               key={index}
               className="rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-6.25 md:px-10"
             >
-              <h3 className="text-lg font-semibold text-black">{task.title}</h3>
-              <p className="mt-1.75 text-sm text-grey-600">{task.description}</p>
+              {/* En modification : des champs à la place du texte */}
+              {editingIndex === index ? (
+                <div className="flex flex-col gap-2">
+                  <input
+                    type="text"
+                    aria-label="Titre"
+                    className="h-10 rounded border border-solid border-grey-200 bg-white px-3 text-lg font-semibold text-black"
+                    value={task.title}
+                    onChange={(e) => changeTask(index, e.target.value, task.description)}
+                  />
+                  <textarea
+                    aria-label="Description"
+                    rows={3}
+                    className="resize-none rounded border border-solid border-grey-200 bg-white px-3 py-2 text-sm text-grey-600"
+                    value={task.description}
+                    onChange={(e) => changeTask(index, task.title, e.target.value)}
+                  />
+                </div>
+              ) : (
+                <div>
+                  <h3 className="text-lg font-semibold text-black">{task.title}</h3>
+                  <p className="mt-1.75 text-sm text-grey-600">{task.description}</p>
+                </div>
+              )}
+
+              <div className="mt-8 flex items-center gap-3.75 text-xs text-grey-600">
+                <button
+                  className="flex items-center gap-1 border-0 bg-transparent p-0 text-xs text-grey-600"
+                  type="button"
+                  aria-label={"Supprimer la tâche " + task.title}
+                  onClick={() => removeTask(index)}
+                >
+                  <Image src="/icons/trash.svg" alt="" width={16} height={14} />
+                  Supprimer
+                </button>
+                <span aria-hidden="true" className="text-grey-400">
+                  |
+                </span>
+                {/* aria-pressed : le lecteur d'écran annonce si la modification est ouverte */}
+                <button
+                  className="flex items-center gap-1 border-0 bg-transparent p-0 text-xs text-grey-600"
+                  type="button"
+                  aria-label={"Modifier la tâche " + task.title}
+                  aria-pressed={editingIndex === index}
+                  onClick={() => toggleEdit(index)}
+                >
+                  <Image src="/icons/pencil.svg" alt="" width={14} height={14} />
+                  Modifier
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -105,8 +219,24 @@ export default function AiTaskModal({ project }) {
           </p>
         )}
 
+        {/* Bouton d'ajout + ligne de séparation, seulement s'il y a des tâches */}
+        {tasks.length > 0 && (
+          <div className="mt-15 flex flex-col items-center">
+            <button
+              className={loading ? "h-12.5 rounded-[10px] border-0 bg-grey-200 px-6 text-base text-grey-400" : "h-12.5 rounded-[10px] border-0 bg-grey-800 px-6 text-base text-white"}
+              type="button"
+              disabled={loading}
+              onClick={handleAdd}
+            >
+              + Ajouter les tâches
+            </button>
+            {/* Marges négatives : la ligne va d'un bord à l'autre de la fenêtre */}
+            <hr className="-mx-6 mt-6 self-stretch border-0 border-t border-solid border-grey-200 md:-mx-18.25" />
+          </div>
+        )}
+
         <form
-          className="mt-14 flex items-center gap-4 rounded-[80px] bg-grey-50 px-8 py-4.5"
+          className="mt-6 flex items-center gap-4 rounded-[80px] bg-grey-50 px-8 py-4.5"
           onSubmit={handleSubmit}
         >
           <input

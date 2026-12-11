@@ -229,6 +229,13 @@ export default function ProjectPage() {
     setTasks(newTasks);
   }
 
+  // Ajoute d'un coup plusieurs tâches (celles créées avec l'IA)
+  function addManyTasks(createdTasks) {
+    const newTasks = [...tasks, ...createdTasks];
+    newTasks.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+    setTasks(newTasks);
+  }
+
   // Remplace l'ancienne version de la tâche par la tâche modifiée
   function updateTask(updatedTask) {
     const newTasks = tasks.map((item) => {
@@ -327,7 +334,7 @@ export default function ProjectPage() {
           >
             Créer une tâche
           </button>
-          <AiTaskModal project={project} />
+          <AiTaskModal project={project} onCreated={addManyTasks} />
         </div>
       </div>
 
