@@ -8,12 +8,15 @@ import { JwtPayload } from "../types";
  * @returns Le token JWT généré
  */
 export const generateToken = (userId: string, email: string): string => {
+  // Ce qu'on met dans le token : qui est l'utilisateur
   const payload: JwtPayload = {
     userId,
     email,
   };
 
+  // La clé secrète vient du fichier .env (elle sert à signer le token)
   const secret = process.env.JWT_SECRET;
+  // Durée de vie du token : 7 jours par défaut
   const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
 
   if (!secret) {
@@ -37,6 +40,7 @@ export const verifyToken = (token: string): JwtPayload => {
   }
 
   try {
+    // verify contrôle la signature et la date d'expiration
     const decoded = jwt.verify(token, secret) as JwtPayload;
     return decoded;
   } catch (error) {
@@ -62,6 +66,7 @@ export const extractTokenFromHeader = (
     return null;
   }
 
+  // Le header ressemble à "Bearer abc123" : on sépare les deux mots
   const parts = authHeader.split(" ");
 
   if (parts.length !== 2 || parts[0] !== "Bearer") {

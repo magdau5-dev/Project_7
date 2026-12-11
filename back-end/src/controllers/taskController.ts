@@ -32,12 +32,14 @@ export const createTask = async (
   res: Response
 ): Promise<void> => {
   try {
+    // L'id du projet est dans l'adresse : /projects/:id/tasks
     const projectId = req.params.id;
 
     if (!projectId || typeof projectId !== "string") {
       sendError(res, "ID de projet invalide", "INVALID_PROJECT_ID", 400);
       return;
     }
+    // Les infos de la tâche arrivent dans le corps de la requête
     const {
       title,
       description,
