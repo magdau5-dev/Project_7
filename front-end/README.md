@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Abricot - Front-end
 
-## Getting Started
+Application de gestion de projets et de tâches (projet OpenClassrooms).
+Elle est réalisée avec **Next.js** (App Router), **React** et **Tailwind CSS**, d'après la maquette Figma.
 
-First, run the development server:
+## Prérequis
+
+- Node.js 20 ou plus
+- Le back-end du dossier `back-end` doit être démarré sur `http://localhost:8000`
+
+## Installation et démarrage
+
+1. Démarrer le back-end (voir `back-end/README.md`) :
 
 ```bash
+cd back-end
+npm install
+npx prisma generate
+npx prisma migrate deploy
+npm run seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Dans un autre terminal, démarrer le front-end :
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+cd front-end
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Ouvrir [http://localhost:3000](http://localhost:3000)
 
-## Learn More
+## Compte de test
 
-To learn more about Next.js, take a look at the following resources:
+Après le seed, on peut se connecter avec :
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Email : `alice@example.com`
+- Mot de passe : `P@ssword123`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Les autres utilisateurs (bob, caroline, david...) ont le même mot de passe.
 
-## Deploy on Vercel
+## Fonctionnalités
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Connexion / inscription / déconnexion** : le token est gardé dans un cookie `httpOnly`. Les pages privées sont protégées par `proxy.js`.
+- **Tableau de bord** : les tâches assignées en vue Liste ou Kanban, la recherche d'une tâche et la création d'un projet.
+- **Projets** : la liste des projets avec leur progression et leur équipe, et la création d'un projet avec ses contributeurs.
+- **Page d'un projet** :
+  - la liste des tâches, avec un filtre par statut et une recherche
+  - la création, la modification et la suppression des tâches
+  - les commentaires
+  - la modification du projet et de ses contributeurs (propriétaire et admin)
+  - la suppression du projet (propriétaire seulement)
+- **Mon compte** : la modification du nom, de l'email et du mot de passe.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Organisation du code
+
+```
+app/
+  api/         Routes Next.js : elles lisent le cookie et appellent le back-end
+  dashboard/   Tableau de bord
+  projects/    Liste des projets et page d'un projet ([id])
+  account/     Mon compte
+  login/       Connexion
+  register/    Inscription
+  Header.js    En-tête et menu
+  Footer.js    Pied de page
+  utils.js     Petites fonctions partagées (dates, statuts, initiales...)
+  globals.css  Couleurs de la maquette (@theme Tailwind)
+proxy.js       Redirige vers /login si on n'est pas connecté
+```
+
+## Accessibilité
+
+Le site vise le niveau WCAG 2.1 AA. Pour cela :
+
+- les labels sont liés aux champs, et les boutons qui n'ont qu'une icône ont un `aria-label`
+- les fenêtres utilisent `<dialog>` : le focus y reste et la touche Échap les ferme
+- les erreurs sont lues par le lecteur d'écran (`role="alert"`)
+- les couleurs du texte ont été foncées quand il le fallait pour un contraste suffisant
+- tout se fait au clavier (`<select>`, `<details>`, boutons `aria-pressed`)
+
+## Commandes
+
+| Commande        | Rôle                               |
+| --------------- | ---------------------------------- |
+| `npm run dev`   | Serveur de développement           |
+| `npm run build` | Version de production              |
+| `npm start`     | Lance la version de production     |
+| `npm run lint`  | Vérifie le code avec ESLint        |
