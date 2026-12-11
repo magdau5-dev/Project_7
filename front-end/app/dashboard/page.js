@@ -49,6 +49,38 @@ function TaskCard({ task }) {
   );
 }
 
+// Carte d'un projet dans la vue "Projets"
+function ProjectCard({ project }) {
+  // "1 tâche assignée" ou "3 tâches assignées"
+  let countText = project.taskCount + ' tâche assignée';
+  if (project.taskCount > 1) {
+    countText = project.taskCount + ' tâches assignées';
+  }
+
+  // Tâche la plus urgente, sauf si tout est terminé
+  let urgentText = 'Plus urgente : ' + project.mostUrgentTask.title;
+  if (project.mostUrgentTask.status === 'DONE') {
+    urgentText = 'Toutes vos tâches sont terminées';
+  }
+
+  return (
+    <article className="flex flex-wrap items-center justify-between gap-4 rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-6.25 md:px-10">
+      <div>
+        <h3 className="text-lg font-semibold text-black">{project.name}</h3>
+        <p className="mt-1.75 text-sm text-grey-600">{countText}</p>
+        <p className="mt-1.75 text-sm text-grey-600">{urgentText}</p>
+      </div>
+      <Link
+        className="flex h-12.5 w-30.25 items-center justify-center rounded-[10px] bg-grey-800 text-base text-white"
+        href={'/projects/' + project.id}
+        aria-label={'Voir le projet ' + project.name}
+      >
+        Voir
+      </Link>
+    </article>
+  );
+}
+
 export default function Dashboard() {
   const [view, setView] = useState('list');
   const [tasks, setTasks] = useState([]);
@@ -108,6 +140,26 @@ export default function Dashboard() {
   const inProgressTasks = tasks.filter((task) => task.status === 'IN_PROGRESS');
   const doneTasks = tasks.filter((task) => task.status === 'DONE');
 
+  // Vue "Projets" : les projets où l'utilisateur a des tâches assignées.
+  // On parcourt d'abord les tâches pas terminées (déjà triées par priorité), puis les terminées :
+  // le premier projet trouvé est donc le plus urgent.
+  const unfinishedTasks = tasks.filter((task) => task.status !== 'DONE');
+  const myProjects = [];
+  for (const task of unfinishedTasks.concat(doneTasks)) {
+    const project = myProjects.find((item) => item.id === task.projectId);
+    if (project) {
+      // Projet déjà dans la liste : une tâche de plus
+      project.taskCount = project.taskCount + 1;
+    } else {
+      myProjects.push({
+        id: task.projectId,
+        name: task.project.name,
+        taskCount: 1,
+        mostUrgentTask: task,
+      });
+    }
+  }
+
   return (
     <main className="flex flex-1 flex-col px-6 py-14 lg:px-25 lg:py-22">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -126,9 +178,9 @@ export default function Dashboard() {
 
       <CreateProjectModal dialogRef={dialogRef} onCreated={openProject} />
 
-      <div className="mt-15 flex gap-2.5" role="group" aria-label="Affichage des tâches">
+      <div className="mt-15 flex flex-wrap gap-2.5" role="group" aria-label="Choix de l'affichage">
         <button
-          className={view === 'list' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-4 py-3.5 text-sm text-orange-dark' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-4 py-3.5 text-sm text-orange-dark'}
+          className={view === 'list' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4'}
           type="button"
           aria-pressed={view === 'list'}
           onClick={() => setView('list')}
@@ -137,7 +189,7 @@ export default function Dashboard() {
           Liste
         </button>
         <button
-          className={view === 'kanban' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-4 py-3.5 text-sm text-orange-dark' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-4 py-3.5 text-sm text-orange-dark'}
+          className={view === 'kanban' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4'}
           type="button"
           aria-pressed={view === 'kanban'}
           onClick={() => setView('kanban')}
@@ -145,9 +197,18 @@ export default function Dashboard() {
           <Image src="/icons/kanban.svg" alt="" width={15} height={17} />
           Kanban
         </button>
+        <button
+          className={view === 'projects' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4'}
+          type="button"
+          aria-pressed={view === 'projects'}
+          onClick={() => setView('projects')}
+        >
+          <Image src="/icons/folder.svg" alt="" width={18} height={14} />
+          Projets
+        </button>
       </div>
 
-      {view === 'list' ? (
+      {view === 'list' && (
         <section className="mt-7.5 rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-10 md:px-14.75">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -181,7 +242,9 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
-      ) : (
+      )}
+
+      {view === 'kanban' && (
         <div className="mt-12.75 grid gap-5.5 xl:grid-cols-3">
           <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
             {/* Le nombre de tâches est affiché à côté du titre */}
@@ -224,6 +287,19 @@ export default function Dashboard() {
             </div>
           </section>
         </div>
+      )}
+
+      {view === 'projects' && (
+        <section className="mt-7.5 rounded-[10px] border border-solid border-grey-200 bg-white px-6 py-10 md:px-14.75">
+          <h2 className="text-lg font-semibold text-grey-800">Mes projets</h2>
+          <p className="mt-2 text-grey-600">Projets où vous avez des tâches, par ordre de priorité</p>
+
+          <div className="mt-10 flex flex-col gap-4">
+            {myProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        </section>
       )}
     </main>
   );
