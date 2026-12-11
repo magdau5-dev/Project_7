@@ -86,10 +86,11 @@ export default function Header() {
 				</Link>
 			</nav>
 
+			{/* Le nom du lien contient les initiales visibles (WCAG 2.5.3) */}
 			<Link
 				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white uppercase xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm uppercase xl:size-16.25'}
 				href='/account'
-				aria-label='Mon compte'
+				aria-label={user ? getInitials(user) + ' - Mon compte' : 'Mon compte'}
 				aria-current={isAccount ? 'page' : undefined}
 			>
 				{user && getInitials(user)}

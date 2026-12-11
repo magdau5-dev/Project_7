@@ -120,8 +120,9 @@ export default function AiTaskModal({ project, onCreated }) {
 
   return (
     <>
+      {/* Orange foncé : texte blanc lisible (contraste 5,7:1, WCAG AA) */}
       <button
-        className="flex h-12.5 items-center justify-center gap-2.5 rounded-[10px] border-0 bg-orange px-6 text-base text-white"
+        className="flex h-12.5 items-center justify-center gap-2.5 rounded-[10px] border-0 bg-orange-dark px-6 text-base text-white"
         type="button"
         aria-label="Créer des tâches avec l'IA"
         onClick={() => dialogRef.current.showModal()}
