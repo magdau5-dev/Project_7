@@ -81,9 +81,21 @@ function ProjectCard({ project }) {
   );
 }
 
+// Mois actuel au format "2026-12" (le même format que le champ type="month")
+function getCurrentMonth() {
+  const today = new Date();
+  let month = String(today.getMonth() + 1); // getMonth() : janvier = 0
+  if (month.length === 1) {
+    month = '0' + month;
+  }
+  return today.getFullYear() + '-' + month;
+}
+
 export default function Dashboard() {
   const [view, setView] = useState('list');
   const [tasks, setTasks] = useState([]);
+  // Mois affiché dans le Kanban, par exemple "2026-12"
+  const [month, setMonth] = useState('');
   // Texte tapé dans "Rechercher une tâche"
   const [search, setSearch] = useState('');
   // Personne connectée (pour le "Bonjour")
@@ -135,17 +147,31 @@ export default function Dashboard() {
     router.push('/projects/' + project.id);
   }
 
-  // Les trois colonnes du Kanban
-  const todoTasks = tasks.filter((task) => task.status === 'TODO');
-  const inProgressTasks = tasks.filter((task) => task.status === 'IN_PROGRESS');
-  const doneTasks = tasks.filter((task) => task.status === 'DONE');
+  // Ouvre le Kanban, sur le mois actuel la première fois.
+  // La date du jour est lue pendant le clic : Next.js ne l'accepte pas pendant l'affichage de la page.
+  function showKanban() {
+    if (month === '') {
+      setMonth(getCurrentMonth());
+    }
+    setView('kanban');
+  }
 
-  // Vue "Projets" : les projets où l'utilisateur a des tâches assignées.
+  // Kanban : seulement les tâches dont l'échéance est dans le mois choisi.
+  // dueDate ressemble à "2026-12-15T00:00:00.000Z" : les 7 premiers caractères donnent "2026-12".
+  const monthTasks = tasks.filter((task) => task.dueDate && task.dueDate.slice(0, 7) === month);
+
+  // Les trois colonnes du Kanban
+  const todoTasks = monthTasks.filter((task) => task.status === 'TODO');
+  const inProgressTasks = monthTasks.filter((task) => task.status === 'IN_PROGRESS');
+  const doneTasks = monthTasks.filter((task) => task.status === 'DONE');
+
+  // Vue "Projets" : les projets où l'utilisateur a des tâches assignées (tous les mois).
   // On parcourt d'abord les tâches pas terminées (déjà triées par priorité), puis les terminées :
   // le premier projet trouvé est donc le plus urgent.
   const unfinishedTasks = tasks.filter((task) => task.status !== 'DONE');
+  const finishedTasks = tasks.filter((task) => task.status === 'DONE');
   const myProjects = [];
-  for (const task of unfinishedTasks.concat(doneTasks)) {
+  for (const task of unfinishedTasks.concat(finishedTasks)) {
     const project = myProjects.find((item) => item.id === task.projectId);
     if (project) {
       // Projet déjà dans la liste : une tâche de plus
@@ -192,7 +218,7 @@ export default function Dashboard() {
           className={view === 'kanban' ? 'flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4' : 'flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4'}
           type="button"
           aria-pressed={view === 'kanban'}
-          onClick={() => setView('kanban')}
+          onClick={showKanban}
         >
           <Image src="/icons/kanban.svg" alt="" width={15} height={17} />
           Kanban
@@ -245,48 +271,64 @@ export default function Dashboard() {
       )}
 
       {view === 'kanban' && (
-        <div className="mt-12.75 grid gap-5.5 xl:grid-cols-3">
-          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
-            {/* Le nombre de tâches est affiché à côté du titre */}
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-grey-800">À faire</h2>
-              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
-                {todoTasks.length}
-              </span>
-            </div>
-            <div className="mt-10 flex flex-col gap-4">
-              {todoTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
-              ))}
-            </div>
-          </section>
-          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-grey-800">En cours</h2>
-              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
-                {inProgressTasks.length}
-              </span>
-            </div>
-            <div className="mt-10 flex flex-col gap-4">
-              {inProgressTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
-              ))}
-            </div>
-          </section>
-          <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-grey-800">Terminées</h2>
-              <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
-                {doneTasks.length}
-              </span>
-            </div>
-            <div className="mt-10 flex flex-col gap-4">
-              {doneTasks.map((task) => (
-                <TaskCard key={task.id} task={task} />
-              ))}
-            </div>
-          </section>
-        </div>
+        <>
+          {/* type="month" : le navigateur propose un calendrier pour choisir le mois */}
+          <div className="mt-7.5 flex flex-wrap items-center gap-4">
+            <label className="text-sm text-grey-800" htmlFor="kanban-month">
+              Tâches du mois
+            </label>
+            <input
+              id="kanban-month"
+              type="month"
+              className="h-13.25 rounded border border-solid border-grey-200 bg-white px-4"
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+            />
+          </div>
+
+          <div className="mt-7.5 grid gap-5.5 xl:grid-cols-3">
+            <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+              {/* Le nombre de tâches est affiché à côté du titre */}
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-grey-800">À faire</h2>
+                <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                  {todoTasks.length}
+                </span>
+              </div>
+              <div className="mt-10 flex flex-col gap-4">
+                {todoTasks.map((task) => (
+                  <TaskCard key={task.id} task={task} />
+                ))}
+              </div>
+            </section>
+            <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-grey-800">En cours</h2>
+                <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                  {inProgressTasks.length}
+                </span>
+              </div>
+              <div className="mt-10 flex flex-col gap-4">
+                {inProgressTasks.map((task) => (
+                  <TaskCard key={task.id} task={task} />
+                ))}
+              </div>
+            </section>
+            <section className="rounded-[10px] border border-solid border-red-light bg-white px-6 py-10">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-grey-800">Terminées</h2>
+                <span className="rounded-full bg-grey-200 px-4 py-1 text-sm text-grey-700">
+                  {doneTasks.length}
+                </span>
+              </div>
+              <div className="mt-10 flex flex-col gap-4">
+                {doneTasks.map((task) => (
+                  <TaskCard key={task.id} task={task} />
+                ))}
+              </div>
+            </section>
+          </div>
+        </>
       )}
 
       {view === 'projects' && (
