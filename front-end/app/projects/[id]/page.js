@@ -184,6 +184,8 @@ export default function ProjectPage() {
   const [statusFilter, setStatusFilter] = useState("");
   // Texte tapé dans "Rechercher une tâche"
   const [search, setSearch] = useState("");
+  // Affichage choisi : "list" (Liste) ou "calendar" (Calendrier)
+  const [view, setView] = useState("list");
   const [error, setError] = useState("");
   // Permet d'ouvrir la fenêtre "Créer une tâche"
   const dialogRef = useRef(null);
@@ -298,6 +300,22 @@ export default function ProjectPage() {
     shownTasks = shownTasks.filter((task) => task.title.toLowerCase().includes(text));
   }
 
+  // Vue "Calendrier" : les tâches rangées par mois d'échéance, du plus ancien au plus récent
+  const byDate = [...shownTasks].sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+  const months = [];
+  for (const task of byDate) {
+    // Par exemple "février 2024", puis "Février 2024" (majuscule au début)
+    const text = new Date(task.dueDate).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    const monthName = text.charAt(0).toUpperCase() + text.slice(1);
+    // On cherche si ce mois existe déjà, sinon on le crée
+    let group = months.find((item) => item.name === monthName);
+    if (!group) {
+      group = { name: monthName, tasks: [] };
+      months.push(group);
+    }
+    group.tasks.push(task);
+  }
+
   const teamSize = people.length;
   let teamText = teamSize + " personnes";
   if (teamSize === 1) {
@@ -380,6 +398,28 @@ export default function ProjectPage() {
           </div>
 
           <div className="flex flex-wrap gap-4">
+            {/* Choix de l'affichage, comme dans la maquette : Liste ou Calendrier */}
+            <div className="flex items-center gap-2.5" role="group" aria-label="Choix de l'affichage">
+              <button
+                className={view === "list" ? "flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4" : "flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4"}
+                type="button"
+                aria-pressed={view === "list"}
+                onClick={() => setView("list")}
+              >
+                <Image src="/icons/list.svg" alt="" width={16} height={16} />
+                Liste
+              </button>
+              <button
+                className={view === "calendar" ? "flex items-center gap-3.5 rounded-lg border-0 bg-orange-light px-3 py-3.5 text-sm text-orange-dark md:px-4" : "flex items-center gap-3.5 rounded-lg border-0 bg-white px-3 py-3.5 text-sm text-orange-dark md:px-4"}
+                type="button"
+                aria-pressed={view === "calendar"}
+                onClick={() => setView("calendar")}
+              >
+                <Image src="/icons/kanban.svg" alt="" width={15} height={17} />
+                Calendrier
+              </button>
+            </div>
+
             {/* select : liste déroulante du navigateur, utilisable au clavier */}
             <div className="relative">
               <select
@@ -426,18 +466,43 @@ export default function ProjectPage() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 lg:px-10">
-          {shownTasks.map((task) => (
-            <TaskItem
-              key={task.id}
-              task={task}
-              people={people}
-              user={user}
-              onUpdated={updateTask}
-              onDeleted={deleteTask}
-            />
-          ))}
-        </div>
+        {view === "list" && (
+          <div className="mt-10 flex flex-col gap-4 lg:px-10">
+            {shownTasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                people={people}
+                user={user}
+                onUpdated={updateTask}
+                onDeleted={deleteTask}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Calendrier : un titre par mois, puis les tâches de ce mois */}
+        {view === "calendar" && (
+          <div className="mt-10 flex flex-col gap-10 lg:px-10">
+            {months.map((group) => (
+              <div key={group.name}>
+                <h3 className="text-lg font-semibold text-grey-800">{group.name}</h3>
+                <div className="mt-4 flex flex-col gap-4">
+                  {group.tasks.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      people={people}
+                      user={user}
+                      onUpdated={updateTask}
+                      onDeleted={deleteTask}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </main>
   );
