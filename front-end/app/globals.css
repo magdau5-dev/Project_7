@@ -77,4 +77,14 @@
     color: inherit;
     text-decoration: none;
   }
+
+  /* Le navigateur met une flèche sur les boutons : on met la main, comme sur les liens */
+  button {
+    cursor: pointer;
+  }
+
+  /* Bouton inactif (formulaire vide...) : pas de main */
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
