@@ -15,6 +15,12 @@ export default function Header() {
 	// À chaque changement de page, on recharge la personne connectée
 	// (par exemple juste après la connexion)
 	useEffect(() => {
+		// Connexion / inscription : personne n'est connecté, on ne demande pas le profil
+		// (sinon l'API répond 401 et une erreur s'affiche dans la console)
+		if (pathname === '/login' || pathname === '/register') {
+			return;
+		}
+
 		async function loadUser() {
 			const response = await fetch('/api/profile');
 			const data = await response.json();
@@ -44,7 +50,8 @@ export default function Header() {
 	return (
 		<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-4 py-2 shadow-xs xl:flex-nowrap xl:px-25'>
 			<Link href='/dashboard'>
-				<Image src='/images/logo-orange.svg' alt='Abricot' width={147} height={19} />
+				{/* eager : le logo est visible tout de suite, on le charge sans attendre */}
+				<Image src='/images/logo-orange.svg' alt='Abricot' width={147} height={19} loading='eager' />
 			</Link>
 
 			{/* Sur mobile, le menu passe sur une deuxième ligne */}
