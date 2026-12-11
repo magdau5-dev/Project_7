@@ -43,18 +43,9 @@ export default function Header() {
 
 	return (
 		<header className='flex flex-wrap items-center justify-between gap-4 bg-white px-4 py-2 shadow-xs xl:flex-nowrap xl:px-25'>
-			<div className='flex items-center gap-4'>
-				<Link href='/dashboard'>
-					<Image src='/images/logo-orange.svg' alt='Abricot' width={147} height={19} />
-				</Link>
-				<button
-					className='border-0 bg-transparent text-sm text-grey-600 underline'
-					type='button'
-					onClick={handleLogout}
-				>
-					Déconnexion
-				</button>
-			</div>
+			<Link href='/dashboard'>
+				<Image src='/images/logo-orange.svg' alt='Abricot' width={147} height={19} />
+			</Link>
 
 			{/* Sur mobile, le menu passe sur une deuxième ligne */}
 			<nav aria-label='Navigation principale' className='order-last flex w-full gap-4 xl:order-0 xl:w-auto'>
@@ -86,15 +77,28 @@ export default function Header() {
 				</Link>
 			</nav>
 
-			{/* Le nom du lien contient les initiales visibles (WCAG 2.5.3) */}
-			<Link
-				className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white uppercase xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm uppercase xl:size-16.25'}
-				href='/account'
-				aria-label={user ? getInitials(user) + ' - Mon compte' : 'Mon compte'}
-				aria-current={isAccount ? 'page' : undefined}
-			>
-				{user && getInitials(user)}
-			</Link>
+			{/* À droite : l'avatar (Mon compte) et le bouton de déconnexion */}
+			<div className='flex items-center gap-3'>
+				{/* Le nom du lien contient les initiales visibles (WCAG 2.5.3) */}
+				<Link
+					className={isAccount ? 'flex size-12 items-center justify-center rounded-full bg-orange-dark text-sm text-white uppercase xl:size-16.25' : 'flex size-12 items-center justify-center rounded-full bg-orange-light text-sm uppercase xl:size-16.25'}
+					href='/account'
+					aria-label={user ? getInitials(user) + ' - Mon compte' : 'Mon compte'}
+					aria-current={isAccount ? 'page' : undefined}
+				>
+					{user && getInitials(user)}
+				</Link>
+
+				{/* Seulement l'icône de porte : aria-label donne le nom du bouton */}
+				<button
+					className='flex size-12 items-center justify-center rounded-[10px] border border-solid border-grey-200 bg-white hover:bg-orange-light'
+					type='button'
+					aria-label='Déconnexion'
+					onClick={handleLogout}
+				>
+					<Image src='/icons/logout.svg' alt='' width={22} height={22} />
+				</button>
+			</div>
 		</header>
 	);
 }
