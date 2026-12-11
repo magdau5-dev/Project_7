@@ -66,6 +66,12 @@ export function getPriorityNumber(priority) {
   return 4;
 }
 
+// Trie les tâches de la plus importante à la moins importante.
+// sort compare deux tâches : si le résultat est négatif, "a" passe avant "b".
+export function sortByPriority(tasks) {
+  return tasks.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+}
+
 // Couleur de l'étiquette selon le statut
 // whitespace-nowrap : "À faire" reste sur une seule ligne
 export function getStatusClasses(status) {

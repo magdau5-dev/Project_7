@@ -10,7 +10,7 @@ import {
   formatDateTime,
   getStatusLabel,
   getStatusClasses,
-  getPriorityNumber,
+  sortByPriority,
 } from "../../utils";
 import CreateTaskModal from "./CreateTaskModal";
 import EditTaskModal from "./EditTaskModal";
@@ -204,7 +204,7 @@ export default function ProjectPage() {
       const data = await response.json();
       if (response.ok) {
         // De la tâche la plus importante à la moins importante
-        data.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+        sortByPriority(data);
         setTasks(data);
       }
     }
@@ -225,14 +225,14 @@ export default function ProjectPage() {
   // La nouvelle tâche est ajoutée, puis la liste est triée à nouveau par priorité
   function addTask(task) {
     const newTasks = [...tasks, task];
-    newTasks.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+    sortByPriority(newTasks);
     setTasks(newTasks);
   }
 
   // Ajoute d'un coup plusieurs tâches (celles créées avec l'IA)
   function addManyTasks(createdTasks) {
     const newTasks = [...tasks, ...createdTasks];
-    newTasks.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+    sortByPriority(newTasks);
     setTasks(newTasks);
   }
 

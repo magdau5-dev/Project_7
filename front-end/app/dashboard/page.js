@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { formatDate, getStatusLabel, getStatusClasses, getPriorityNumber } from '../utils';
+import { formatDate, getStatusLabel, getStatusClasses, sortByPriority } from '../utils';
 import CreateProjectModal from '../projects/CreateProjectModal';
 
 function TaskCard({ task }) {
@@ -78,7 +78,7 @@ export default function Dashboard() {
       const data = await response.json();
       if (response.ok) {
         // De la tâche la plus importante à la moins importante
-        data.sort((a, b) => getPriorityNumber(a.priority) - getPriorityNumber(b.priority));
+        sortByPriority(data);
         setTasks(data);
       }
     }
