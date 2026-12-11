@@ -81,21 +81,31 @@ function ProjectCard({ project }) {
   );
 }
 
-// Mois actuel au format "2026-12" (le même format que le champ type="month")
-function getCurrentMonth() {
-  const today = new Date();
-  let month = String(today.getMonth() + 1); // getMonth() : janvier = 0
-  if (month.length === 1) {
-    month = '0' + month;
-  }
-  return today.getFullYear() + '-' + month;
-}
+// Mois de la liste déroulante du Kanban.
+// value : le mois comme dans les dates de l'API ("2026-01-15" → "01")
+const MONTHS = [
+  { value: '01', label: 'Janvier' },
+  { value: '02', label: 'Février' },
+  { value: '03', label: 'Mars' },
+  { value: '04', label: 'Avril' },
+  { value: '05', label: 'Mai' },
+  { value: '06', label: 'Juin' },
+  { value: '07', label: 'Juillet' },
+  { value: '08', label: 'Août' },
+  { value: '09', label: 'Septembre' },
+  { value: '10', label: 'Octobre' },
+  { value: '11', label: 'Novembre' },
+  { value: '12', label: 'Décembre' },
+];
 
 export default function Dashboard() {
   const [view, setView] = useState('list');
   const [tasks, setTasks] = useState([]);
-  // Mois affiché dans le Kanban, par exemple "2026-12"
+  // Mois et année affichés dans le Kanban, par exemple "12" et "2026"
   const [month, setMonth] = useState('');
+  const [year, setYear] = useState('');
+  // Vrai quand le bouton "Toutes les tâches" est activé (le mois est alors ignoré)
+  const [showAll, setShowAll] = useState(false);
   // Texte tapé dans "Rechercher une tâche"
   const [search, setSearch] = useState('');
   // Personne connectée (pour le "Bonjour")
@@ -150,15 +160,38 @@ export default function Dashboard() {
   // Ouvre le Kanban, sur le mois actuel la première fois.
   // La date du jour est lue pendant le clic : Next.js ne l'accepte pas pendant l'affichage de la page.
   function showKanban() {
-    if (month === '') {
-      setMonth(getCurrentMonth());
+    if (year === '') {
+      const today = new Date();
+      setYear(String(today.getFullYear()));
+      // getMonth() : janvier = 0, c'est donc aussi la place du mois dans MONTHS
+      setMonth(MONTHS[today.getMonth()].value);
     }
     setView('kanban');
   }
 
-  // Kanban : seulement les tâches dont l'échéance est dans le mois choisi.
+  // Kanban : toutes les tâches (bouton "Toutes les tâches"), ou seulement celles du mois choisi.
   // dueDate ressemble à "2026-12-15T00:00:00.000Z" : les 7 premiers caractères donnent "2026-12".
-  const monthTasks = tasks.filter((task) => task.dueDate && task.dueDate.slice(0, 7) === month);
+  let monthTasks = tasks;
+  if (!showAll) {
+    monthTasks = tasks.filter(
+      (task) => task.dueDate && task.dueDate.slice(0, 7) === year + '-' + month,
+    );
+  }
+
+  // Années de la liste déroulante : l'année choisie et celles des échéances des tâches
+  const years = [];
+  if (year !== '') {
+    years.push(year);
+  }
+  for (const task of tasks) {
+    if (task.dueDate) {
+      const taskYear = task.dueDate.slice(0, 4);
+      if (!years.includes(taskYear)) {
+        years.push(taskYear);
+      }
+    }
+  }
+  years.sort();
 
   // Les trois colonnes du Kanban
   const todoTasks = monthTasks.filter((task) => task.status === 'TODO');
@@ -272,18 +305,59 @@ export default function Dashboard() {
 
       {view === 'kanban' && (
         <>
-          {/* type="month" : le navigateur propose un calendrier pour choisir le mois */}
+          {/* Deux listes déroulantes (le mois, puis l'année) et le bouton "Toutes les tâches".
+              Choisir un mois ou une année revient à l'affichage par mois. */}
           <div className="mt-7.5 flex flex-wrap items-center gap-4">
-            <label className="text-sm text-grey-800" htmlFor="kanban-month">
-              Tâches du mois
-            </label>
-            <input
-              id="kanban-month"
-              type="month"
-              className="h-13.25 rounded border border-solid border-grey-200 bg-white px-4"
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-            />
+            {/* Chaque texte reste à côté de sa liste, même sur un petit écran */}
+            <div className="flex items-center gap-4">
+              <label className="text-sm text-grey-800" htmlFor="kanban-month">
+                Mois
+              </label>
+              <select
+                id="kanban-month"
+                className="h-13.25 cursor-pointer rounded-lg border border-solid border-grey-200 bg-white px-4 text-sm text-grey-800"
+                value={month}
+                onChange={(e) => {
+                  setMonth(e.target.value);
+                  setShowAll(false);
+                }}
+              >
+                {MONTHS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-center gap-4">
+              <label className="text-sm text-grey-800" htmlFor="kanban-year">
+                Année
+              </label>
+              <select
+                id="kanban-year"
+                className="h-13.25 cursor-pointer rounded-lg border border-solid border-grey-200 bg-white px-4 text-sm text-grey-800"
+                value={year}
+                onChange={(e) => {
+                  setYear(e.target.value);
+                  setShowAll(false);
+                }}
+              >
+                {years.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {/* aria-pressed : le lecteur d'écran sait si le bouton est activé */}
+            <button
+              className={showAll ? 'h-13.25 rounded-lg border border-solid border-orange-light bg-orange-light px-4 text-sm text-orange-dark' : 'h-13.25 rounded-lg border border-solid border-grey-200 bg-white px-4 text-sm text-orange-dark'}
+              type="button"
+              aria-pressed={showAll}
+              onClick={() => setShowAll(!showAll)}
+            >
+              Toutes les tâches
+            </button>
           </div>
 
           <div className="mt-7.5 grid gap-5.5 xl:grid-cols-3">
