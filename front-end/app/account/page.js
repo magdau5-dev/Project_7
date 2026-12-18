@@ -100,6 +100,8 @@ export default function AccountPage() {
 
     // Tout est enregistré : on le dit à l'utilisateur
     setSuccess("Vos informations ont été modifiées.");
+    // Le nom a peut-être changé : on prévient le header pour qu'il mette à jour les initiales
+    window.dispatchEvent(new Event("profile-updated"));
   }
 
   return (

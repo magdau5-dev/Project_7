@@ -30,6 +30,12 @@ export default function Header() {
 		}
 
 		loadUser();
+
+		// La page Mon compte envoie "profile-updated" après un enregistrement :
+		// on recharge la personne pour mettre à jour les initiales
+		window.addEventListener('profile-updated', loadUser);
+		// Avant de changer de page, on arrête d'écouter (sinon on écouterait plusieurs fois)
+		return () => window.removeEventListener('profile-updated', loadUser);
 	}, [pathname]);
 
 	async function handleLogout() {
