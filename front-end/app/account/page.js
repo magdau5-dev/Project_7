@@ -31,6 +31,8 @@ export default function AccountPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
+  // Message affiché quand l'enregistrement a réussi
+  const [success, setSuccess] = useState("");
 
   // Le bouton reste gris tant que l'email est vide
   const isFormEmpty = email === "";
@@ -56,6 +58,7 @@ export default function AccountPage() {
     // Empêche le rechargement de la page
     event.preventDefault();
     setError("");
+    setSuccess("");
 
     // On remet le prénom et le nom ensemble pour le backend
     const name = firstName + " " + lastName;
@@ -94,6 +97,9 @@ export default function AccountPage() {
       setCurrentPassword("");
       setNewPassword("");
     }
+
+    // Tout est enregistré : on le dit à l'utilisateur
+    setSuccess("Vos informations ont été modifiées.");
   }
 
   return (
@@ -107,6 +113,12 @@ export default function AccountPage() {
           {error && (
             <p role="alert" className="mb-4 text-sm text-red-700">
               {error}
+            </p>
+          )}
+          {/* role='status' : le lecteur d'écran lit le message sans couper ce qu'il dit */}
+          {success && (
+            <p role="status" className="mb-4 text-sm text-green-700">
+              {success}
             </p>
           )}
 
