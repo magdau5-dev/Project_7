@@ -38,8 +38,6 @@ function UserTag({ user }) {
 function TaskItem({ task, people, user, onUpdated, onDeleted }) {
   // Les commentaires sont cachés au départ
   const [showComments, setShowComments] = useState(false);
-  // Copie des commentaires : on peut y ajouter le nouveau sans recharger la page
-  const [comments, setComments] = useState(task.comments);
   const [newComment, setNewComment] = useState("");
   const [error, setError] = useState("");
 
@@ -63,8 +61,9 @@ function TaskItem({ task, people, user, onUpdated, onDeleted }) {
       return;
     }
 
-    // Le nouveau commentaire s'affiche en dernier, et on vide le champ
-    setComments([...comments, result]);
+    // La tâche reçoit le nouveau commentaire (en dernier) et la page est mise à jour :
+    // il reste affiché même si on passe de Liste à Calendrier
+    onUpdated({ ...task, comments: [...task.comments, result] });
     setNewComment("");
   }
 
@@ -106,7 +105,7 @@ function TaskItem({ task, people, user, onUpdated, onDeleted }) {
         aria-expanded={showComments}
         onClick={() => setShowComments(!showComments)}
       >
-        Commentaires ({comments.length})
+        Commentaires ({task.comments.length})
         <Image
           className={showComments ? "rotate-180" : ""}
           src="/icons/chevron.svg"
@@ -118,7 +117,7 @@ function TaskItem({ task, people, user, onUpdated, onDeleted }) {
 
       {showComments && (
         <div className="flex flex-col gap-4">
-          {comments.map((comment) => (
+          {task.comments.map((comment) => (
             <div key={comment.id} className="flex items-start gap-3.5">
               {/* Le nom est écrit dans le commentaire : on cache les initiales au lecteur d'écran */}
               <span
