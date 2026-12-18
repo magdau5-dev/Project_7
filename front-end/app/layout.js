@@ -23,7 +23,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${inter.variable} ${manrope.variable}`}>
-      <body className="bg-grey-50 text-grey-950">
+      {/* suppressHydrationWarning : certaines extensions du navigateur (ex. ColorZilla)
+          ajoutent un attribut sur <body>, ce qui ferait une erreur dans la console */}
+      <body className="bg-grey-50 text-grey-950" suppressHydrationWarning>
         {/* Header et Footer lisent l'adresse de la page (usePathname) :
             Next.js demande de les mettre dans <Suspense> pour les pages comme /projects/12 */}
         <Suspense>
