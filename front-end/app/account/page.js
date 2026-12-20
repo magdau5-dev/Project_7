@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useUser } from "../UserContext";
 
 // Le backend garde un seul champ "name" : "Alice Martin"
 // "Alice Martin" → "Alice"
@@ -22,6 +23,8 @@ function getLastName(name) {
 }
 
 export default function AccountPage() {
+  // Context : pour donner la personne modifiée au Header (initiales)
+  const { setUser } = useUser();
   // Nom affiché sous le titre
   const [fullName, setFullName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -77,6 +80,9 @@ export default function AccountPage() {
 
     // Le nouveau nom s'affiche sous le titre
     setFullName(result.name || "");
+    // On range la personne modifiée dans le Context :
+    // le Header affiche tout de suite les nouvelles initiales
+    setUser(result);
 
     // Mot de passe : seulement si l'utilisateur a rempli un des deux champs
     // (s'il en manque un, le backend renvoie le message d'erreur)
@@ -100,8 +106,6 @@ export default function AccountPage() {
 
     // Tout est enregistré : on le dit à l'utilisateur
     setSuccess("Vos informations ont été modifiées.");
-    // Le nom a peut-être changé : on prévient le header pour qu'il mette à jour les initiales
-    window.dispatchEvent(new Event("profile-updated"));
   }
 
   return (

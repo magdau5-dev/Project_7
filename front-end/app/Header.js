@@ -1,19 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { getInitials } from './utils';
+import { useUser } from './UserContext';
 
 export default function Header() {
 	const pathname = usePathname();
 	const router = useRouter();
-	// Personne connectée (pour les initiales de l'avatar)
-	const [user, setUser] = useState(null);
+	// Personne connectée, lue dans le Context (partagée avec la page Mon compte)
+	const { user, setUser } = useUser();
 
 	// À chaque changement de page, on recharge la personne connectée
-	// (par exemple juste après la connexion)
+	// (par exemple juste après la connexion) et on la range dans le Context
 	useEffect(() => {
 		// Connexion / inscription : personne n'est connecté, on ne demande pas le profil
 		// (sinon l'API répond 401 et une erreur s'affiche dans la console)
@@ -30,16 +31,12 @@ export default function Header() {
 		}
 
 		loadUser();
-
-		// La page Mon compte envoie "profile-updated" après un enregistrement :
-		// on recharge la personne pour mettre à jour les initiales
-		window.addEventListener('profile-updated', loadUser);
-		// Avant de changer de page, on arrête d'écouter (sinon on écouterait plusieurs fois)
-		return () => window.removeEventListener('profile-updated', loadUser);
-	}, [pathname]);
+	}, [pathname, setUser]);
 
 	async function handleLogout() {
 		await fetch('/api/logout', { method: 'POST' });
+		// On vide la boîte : plus personne n'est connecté
+		setUser(null);
 		router.push('/login');
 	}
 
