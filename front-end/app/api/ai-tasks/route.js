@@ -1,5 +1,7 @@
 import { cookies } from 'next/headers';
 
+const API_URL = 'http://localhost:8000';
+
 // Modèle gratuit de Google AI Studio
 const GEMINI_URL =
 	'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
@@ -12,6 +14,30 @@ export async function POST(request) {
 
 	if (!token) {
 		return Response.json({ message: 'Vous devez être connecté' }, { status: 401 });
+	}
+
+	// Le backend vérifie que le JWT est valide et que l'utilisateur existe.
+	let profileResponse;
+	try {
+		profileResponse = await fetch(`${API_URL}/auth/profile`, {
+			headers: { Authorization: `Bearer ${token.value}` },
+			cache: 'no-store',
+		});
+	} catch {
+		return Response.json(
+			{ message: 'Le serveur ne répond pas. Réessayez plus tard.' },
+			{ status: 503 },
+		);
+	}
+
+	if (profileResponse.status === 401) {
+		return Response.json({ message: 'Session invalide ou expirée. Reconnectez-vous.' }, { status: 401 });
+	}
+	if (!profileResponse.ok) {
+		return Response.json(
+			{ message: "Impossible de vérifier l'authentification. Réessayez plus tard." },
+			{ status: 502 },
+		);
 	}
 
 	const { prompt, projectName, projectDescription } = await request.json();
