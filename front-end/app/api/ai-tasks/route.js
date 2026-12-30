@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 
 // Modèle gratuit de Google AI Studio
 const GEMINI_URL =
-	'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent';
+	'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent';
 
 // Reçoit la demande de l'utilisateur et renvoie une liste de tâches proposées par l'IA.
 // La clé de l'API reste ici, côté serveur : le navigateur ne la voit jamais.
